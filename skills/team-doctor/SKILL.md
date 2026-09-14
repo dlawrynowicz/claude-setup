@@ -1,6 +1,7 @@
 ---
 name: team-doctor
 description: Read-only audit of `~/.claude/` and current project against the team baseline. Reports what's present, what's missing, what differs. Never writes - diagnosis only. Run before `/team-setup:team-curate` to see what would change. Use when the user asks "audit my setup", "what's drifted", or "what's the state of my Claude Code config".
+disable-model-invocation: true
 ---
 
 # team-doctor

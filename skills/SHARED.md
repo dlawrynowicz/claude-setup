@@ -28,6 +28,12 @@ For presentation/display text - slide copy, hero lines, big callouts (not flowin
 - Place the breaks yourself (`<br>`, or a new line); let the punctuation decide where.
 - Don't lean on a narrow container to wrap - it splits clauses at random ("talk / about."). Widen the container so each clause stays whole on its line.
 
+### Answering a person: three sentences is the ceiling
+
+Replies to a reviewer, QA, or Product are the place our voice slips most, because the answer feels like it needs its reasoning attached. It doesn't.
+
+Lead with the verdict - agreed, disagreed, or needs a decision - then at most two sentences: the fact that settles it, and where to check it. Everything you had to read to get there stays out. If the answer genuinely needs more than that, what you owe them is a decision to make, not an essay. The same ceiling holds when the reply has headings (root cause / fix, what / why): sections do not each get their own budget, and a PR description is a reply to a reviewer, not a record of the session.
+
 ## Documentation voice
 
 A doc describes what the system does. Most of what makes docs read as AI-written is everything else that creeps in.
@@ -197,7 +203,7 @@ If the comment you want isn't one of those three, delete it and move on. Don't r
 - **It makes a claim about callers.** "Callers prefetch `x` to stay query-free" was false - the only caller didn't. Statements about code you don't control go stale the moment someone adds a caller.
 - **It restates a constant or tuple in prose** right above the definition.
 
-**Line breaks - default to one line.** Enforced by `lib/wrap_comments.py`, which the `wrap-comments` PostToolUse hook runs on each Python, TypeScript and JavaScript file written, rewrapping only comments next to lines that changed. Run it by hand with `--check` in CI. The rest of this rule is what it implements.
+**Line breaks - default to one line.** Enforced by `lib/wrap_comments.py`, which the `wrap-comments` PostToolUse hook runs on each Python, TypeScript and JavaScript file written. It only wraps lines longer than the repo's ruff `line-length` (else 99), next to lines that changed; a line that fits is kept as written and lines are never joined. Run it by hand with `--check` in CI. The rest of this rule is what it implements.
 
 A single sentence stays on one line, commas and all. Break only when a comment is genuinely long: put one sentence per line, or for a single long sentence wrap at a clause boundary so each line ends in `,`/`.`/`:` - never mid-phrase, and an abbreviation's period (`e.g.`, `i.e.`, `etc.`, `vs.`) is not a boundary. Don't split a short sentence just because it contains a comma.
 

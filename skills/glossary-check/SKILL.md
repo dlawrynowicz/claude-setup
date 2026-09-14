@@ -1,6 +1,7 @@
 ---
 name: glossary-check
 description: Scan recently-modified files (`.md`, source code) for terminology drift against the project's `docs/glossary.md`. Reports violations as warnings; never auto-fixes. Use periodically or before merging a feature branch. On-demand companion to project-level hookify rules (which fire automatically on every file write).
+disable-model-invocation: true
 ---
 
 # glossary-check

@@ -14,19 +14,21 @@ threshold=${CAPTURE_NUDGE_THRESHOLD:-10}
 
 input=$(cat)
 
-tool=$(echo "$input" | grep -oE '"tool_name":"[^"]+"' | head -1 | cut -d'"' -f4)
-case "$tool" in
-  Write|Edit) ;;
-  *) exit 0 ;;
-esac
-
 if command -v jq >/dev/null 2>&1; then
-  content=$(echo "$input" | jq -r '.tool_input.content // .tool_input.new_string // empty')
+  tool=$(echo "$input" | jq -r '.tool_name // empty')
+  # A Bash edit carries its new text in the command, so that is what we measure there.
+  content=$(echo "$input" | jq -r '.tool_input.content // .tool_input.new_string // .tool_input.command // empty')
   file_path=$(echo "$input" | jq -r '.tool_input.file_path // ""')
 else
-  content=$(echo "$input" | grep -oE '"(content|new_string)":"[^"]*"' | head -1 | cut -d'"' -f4)
-  file_path=$(echo "$input" | grep -oE '"file_path":"[^"]+"' | head -1 | cut -d'"' -f4)
+  tool=$(echo "$input" | grep -oE '"tool_name": ?"[^"]+"' | head -1 | cut -d'"' -f4 || true)
+  content=$(echo "$input" | grep -oE '"(content|new_string|command)": ?"[^"]*"' | head -1 | cut -d'"' -f4 || true)
+  file_path=$(echo "$input" | grep -oE '"file_path": ?"[^"]+"' | head -1 | cut -d'"' -f4 || true)
 fi
+
+case "$tool" in
+  Write|Edit|Bash) ;;
+  *) exit 0 ;;
+esac
 
 line_count=$(printf '%s' "$content" | awk 'END{print NR}')
 

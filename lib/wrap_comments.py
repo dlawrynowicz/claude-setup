@@ -6,13 +6,17 @@ Enforces the rule in skills/SHARED.md, "Comments and docstrings". That rule was 
 before this tool existed and still got broken constantly, because judging a clause boundary by eye
 on every edit does not happen. This makes it mechanical.
 
-The rule, applied mechanically:
-  1. Split the paragraph into clauses. A clause ends at `.` `;` `:` or `,`.
+The rule, applied mechanically to each line longer than the width:
+  1. Split the line into clauses. A clause ends at `.` `;` `:` `,` or a spaced `-`.
   2. Pack whole clauses onto a line while they fit.
-  3. Word-wrap only a clause too long to fit on a line of its own.
+  3. Word-wrap only a clause too long to fit on a line of its own; the clauses after it carry on
+     from the wrapped tail.
 
-An abbreviation's period never ends a clause. Indented blocks inside a docstring, such as usage
-examples and field tables, are copied through untouched.
+Lines that fit are kept exactly as written, and lines are never joined: a break the author chose
+stays. An abbreviation's period never ends a clause. Indented blocks inside a docstring, such as
+usage examples and field tables, are copied through untouched.
+
+The width is the ruff `line-length` from the nearest pyproject.toml, else 99; `--width` overrides.
 
 Python: docstrings and `#` runs. TypeScript and JavaScript: `/* */` and `/** */` blocks,
 and `//` runs. JSDoc tag lines such as `@param` are left alone, since they are not prose.
@@ -21,7 +25,7 @@ By default only comments overlapping lines that differ from git HEAD are rewrapp
 function does not reflow comments elsewhere and pollute the diff. A file git does not know about is
 rewrapped whole. `--all` overrides this.
 
-    python wrap_comments.py FILE [--width 99] [--check] [--all]
+    python wrap_comments.py FILE [--width N] [--check] [--all]
 """
 
 import argparse
@@ -41,6 +45,8 @@ def ends_clause(word: str) -> bool:
     """True when a word can end a line: it closes on a boundary character and is not an abbreviation."""
     if word in ABBREVIATIONS:
         return False
+    if word == "-":
+        return True
     stripped = word.rstrip(")]}`\"'")
     return bool(stripped) and stripped[-1] in BOUNDARY_CHARS
 
@@ -82,49 +88,44 @@ def hard_wrap(text: str, indent: str, width: int) -> list:
 
 
 def wrap_paragraph(text: str, indent: str, width: int) -> list:
-    """Pack clauses onto lines so each line ends at a boundary whenever one fits."""
+    """
+    Pack clauses onto lines so each line ends at a boundary whenever one fits.
+
+    A clause longer than a line is word-wrapped, and the clauses after it carry on from the
+    wrapped tail instead of each starting a line of their own.
+    """
     lines, line = [], ""
     for clause in split_clauses(text):
         candidate = f"{line} {clause}".strip()
         if line and len(indent) + len(candidate) > width:
-            lines.append(line)
+            lines.append(indent + line)
             line = clause
         else:
             line = candidate
+        if len(indent) + len(line) > width:
+            *full, line = hard_wrap(line, indent, width)
+            lines.extend(full)
+            line = line[len(indent):]
     if line:
-        lines.append(line)
-    return [wrapped for line in lines for wrapped in hard_wrap(line, indent, width)]
+        lines.append(indent + line)
+    return lines
 
 
-def is_prose(block: list, base_indent: int) -> bool:
-    """Indented lines are usage examples or tables, so they are left as they are."""
-    return all(
-        not raw.strip() or len(raw) - len(raw.lstrip()) <= base_indent
-        for raw in block
-    )
+def wrap_long_lines(body: list, indent: str, width: int) -> list:
+    """
+    Wrap only the lines longer than `width`, keeping every other line exactly as written.
 
-
-def rewrap_docstring(body: list, indent: str, width: int) -> list:
-    """Reflow each blank-line-separated prose paragraph, copying indented blocks through."""
+    Lines are never joined: a break the author chose stays. Indented lines are usage examples
+    or tables and are copied through whatever their length.
+    """
     out: list = []
-    paragraph: list = []
-
-    def flush() -> None:
-        if not paragraph:
-            return
-        if is_prose(paragraph, len(indent)):
-            out.extend(wrap_paragraph(" ".join(p.strip() for p in paragraph), indent, width))
-        else:
-            out.extend(paragraph)
-        paragraph.clear()
-
     for raw in body:
-        if raw.strip():
-            paragraph.append(raw)
+        too_long = len(raw.rstrip()) > width
+        is_indented = len(raw) - len(raw.lstrip()) > len(indent)
+        if too_long and raw.strip() and not is_indented:
+            out.extend(wrap_paragraph(raw.strip(), indent, width))
         else:
-            flush()
-            out.append("")
-    flush()
+            out.append(raw)
     return out
 
 
@@ -144,29 +145,26 @@ def rewrap_python(source: list, width: int) -> list:
             out.append(raw)
             index += 1
             body = []
-            # A closing """ can sit at the end of a text line, not only on one of its own.
             while index < len(source) and not source[index].rstrip().endswith('"""'):
                 body.append(source[index])
                 index += 1
-            out.extend(rewrap_docstring(body, indent, width))
-            if index < len(source):
-                out.append(source[index])
+            # A closing """ can sit at the end of a text line, not only on one of its own.
+            closing = source[index] if index < len(source) else ""
+            closing_text = closing.rstrip()[:-3].strip()
+            if closing_text:
+                body.append(closing[: len(closing) - len(closing.lstrip())] + closing_text)
+            out.extend(wrap_long_lines(body, indent, width))
+            if closing_text:
+                out[-1] += '"""'
+            elif index < len(source):
+                out.append(closing)
             index += 1
             continue
 
-        is_comment_run = stripped.startswith("#") and not stripped.startswith("# --")
-        if is_comment_run:
-            block = []
-            while index < len(source):
-                current = source[index]
-                current_indent = current[: len(current) - len(current.lstrip())]
-                if not current.strip().startswith("#") or current.strip().startswith("# --"):
-                    break
-                if current_indent != indent:
-                    break
-                block.append(current.strip().lstrip("#").strip())
-                index += 1
-            out.extend(wrap_paragraph(" ".join(block), indent + "# ", width))
+        is_comment = stripped.startswith("#") and not stripped.startswith("# --")
+        if is_comment and len(raw.rstrip()) > width:
+            out.extend(wrap_paragraph(stripped.lstrip("#").strip(), indent + "# ", width))
+            index += 1
             continue
 
         out.append(raw)
@@ -180,33 +178,22 @@ JSDOC_TAG = "@"
 
 def rewrap_block_comment(body: list, star_indent: str, width: int) -> list:
     """
-    Reflow the prose in a `/* */` block, keeping the leading ` * ` on each line.
+    Wrap the over-long prose lines in a `/* */` block, keeping the leading ` * ` on each line.
 
-    A line opening with a JSDoc tag starts a run that is copied through, since `@param x the id`
-    is a record rather than a sentence.
+    A line opening with a JSDoc tag is copied through, since `@param x the id` is a record
+    rather than a sentence.
     """
     out: list = []
-    paragraph: list = []
     prefix = star_indent + "* "
-
-    def flush() -> None:
-        if paragraph:
-            out.extend(wrap_paragraph(" ".join(paragraph), prefix, width))
-            paragraph.clear()
 
     for raw in body:
         text = raw.strip()
         if text.startswith("*"):
             text = text[1:].strip()
-        if not text:
-            flush()
-            out.append((star_indent + "*").rstrip())
-        elif text.startswith(JSDOC_TAG):
-            flush()
-            out.append(prefix + text)
+        if len(raw.rstrip()) > width and text and not text.startswith(JSDOC_TAG):
+            out.extend(wrap_paragraph(text, prefix, width))
         else:
-            paragraph.append(text)
-    flush()
+            out.append(raw)
     return out
 
 
@@ -241,17 +228,9 @@ def rewrap_typescript(source: list, width: int) -> list:
             index += 1
             continue
 
-        if stripped.startswith("//") and not stripped.startswith("///"):
-            block = []
-            while index < len(source):
-                current = source[index]
-                current_indent = current[: len(current) - len(current.lstrip())]
-                text = current.strip()
-                if not text.startswith("//") or text.startswith("///") or current_indent != indent:
-                    break
-                block.append(text.lstrip("/").strip())
-                index += 1
-            out.extend(wrap_paragraph(" ".join(block), indent + "// ", width))
+        if stripped.startswith("//") and not stripped.startswith("///") and len(raw.rstrip()) > width:
+            out.extend(wrap_paragraph(stripped.lstrip("/").strip(), indent + "// ", width))
+            index += 1
             continue
 
         out.append(raw)
@@ -395,10 +374,30 @@ def changed_regions(changed: set, total: int) -> list:
     return regions
 
 
+def configured_width(path: str) -> int:
+    """The ruff `line-length` from the nearest pyproject.toml above `path`, else 99."""
+    directory = os.path.dirname(os.path.abspath(path))
+    while True:
+        pyproject = os.path.join(directory, "pyproject.toml")
+        if os.path.isfile(pyproject):
+            found = re.search(r"^line-length\s*=\s*(\d+)", open(pyproject).read(), re.M)
+            if found:
+                return int(found.group(1))
+        parent = os.path.dirname(directory)
+        if parent == directory:
+            return 99
+        directory = parent
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path")
-    parser.add_argument("--width", type=int, default=99)
+    parser.add_argument(
+        "--width",
+        type=int,
+        default=None,
+        help="Line width. Defaults to the ruff line-length in the nearest pyproject.toml, else 99.",
+    )
     parser.add_argument("--check", action="store_true")
     parser.add_argument(
         "--all",
@@ -411,6 +410,8 @@ def main() -> None:
         help="Report comments the house rule says to delete instead of rewrapping.",
     )
     args = parser.parse_args()
+    if args.width is None:
+        args.width = configured_width(args.path)
 
     original = open(args.path).read()
     source = original.split("\n")

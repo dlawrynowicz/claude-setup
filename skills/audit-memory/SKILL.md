@@ -1,6 +1,7 @@
 ---
 name: audit-memory
 description: Audit `MEMORY.md` and memory files in `~/.claude/projects/*/memory/` for bloat, duplicates, and stale entries. Read-only - surfaces a matrix of findings; never modifies files. Run quarterly or whenever `/context` at session start surprises you. Companion to `/team-setup:team-doctor`.
+disable-model-invocation: true
 ---
 
 # audit-memory

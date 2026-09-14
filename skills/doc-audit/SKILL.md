@@ -1,6 +1,7 @@
 ---
 name: doc-audit
 description: Audit `docs/` for drift. Reports stale files (>90 days untouched), broken cross-references, missing ADR numbers, features with code activity but no doc activity. Branch-aware - distinguishes current branch view from main. Read-only; suggests fixes but never writes.
+disable-model-invocation: true
 ---
 
 # doc-audit

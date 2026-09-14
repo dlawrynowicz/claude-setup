@@ -1,6 +1,7 @@
 ---
 name: doc-adr
 description: Scaffold a new ADR (Architecture Decision Record) with auto-numbering. Picks system-wide (`docs/decisions/`) or feature-scoped (`docs/features/<feature>/decisions/`) location. Numbers are zero-padded 4-digit; separate counters per scope. Frontmatter pre-filled with current branch and date. Use when the user wants to record a decision with rationale.
+disable-model-invocation: true
 ---
 
 # doc-adr

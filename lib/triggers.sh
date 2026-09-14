@@ -16,7 +16,19 @@
 match_skill() {
   local prompt_lower="$1"
   case "$prompt_lower" in
-    *"fix"*|*"bug"*|*"failure"*|*"broken"*|*"not working"*|*"error"*|*"crash"*|*"failing test"*)
+    *"reply to"*|*"replies"*|*"draft a reply"*|*"respond to the review"*|*"respond to qa"*|*"answer the reviewer"*)
+      printf '%s\t%s\n' "reply-to-qa" "reply to a person"
+      return 0
+      ;;
+    *"write a ticket"*|*"write the ticket"*|*"jira ticket"*)
+      printf '%s\t%s\n' "write-ticket" "ticket"
+      return 0
+      ;;
+    *"pr description"*|*"describe the pr"*)
+      printf '%s\t%s\n' "write-pr-description" "PR description"
+      return 0
+      ;;
+    *"fix the "*|*"fix this"*|*"fix a bug"*|*"bug"*|*"failure"*|*"broken"*|*"not working"*|*"error"*|*"crash"*|*"failing test"*)
       printf '%s\t%s\n' "debug" "bug/failure"
       return 0
       ;;
@@ -42,10 +54,6 @@ match_skill() {
       ;;
     *"capture this"*|*"document this"*|*"write up"*|*"capture session"*)
       printf '%s\t%s\n' "doc-capture" "capture"
-      return 0
-      ;;
-    *"adr"*|*"architectural decision"*|*"record decision"*)
-      printf '%s\t%s\n' "doc-adr" "ADR"
       return 0
       ;;
     *"explore the"*|*"trace this"*|*"trace the"*|*"map this codebase"*|*"map the codebase"*)

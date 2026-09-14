@@ -62,12 +62,12 @@ Match user intent to skill:
 | Designing a new feature architecture | `team-setup:architect` agent (dispatch via Agent tool) |
 | Capturing session work into docs | `team-setup:doc-capture` |
 | Scaffolding a new feature folder | `team-setup:doc-feature` |
-| Recording an architectural decision | `team-setup:doc-adr` |
-| Auditing `docs/` for drift | `team-setup:doc-audit` |
-| Auditing user's `~/.claude/` setup | `team-setup:team-doctor` |
+| Recording an architectural decision | `/team-setup:doc-adr` - user runs it, not model-invoked |
+| Auditing `docs/` for drift | `/team-setup:doc-audit` - user runs it, not model-invoked |
+| Auditing user's `~/.claude/` setup | `/team-setup:team-doctor` - user runs it, not model-invoked |
 | Applying the team baseline (audit + apply) | `team-setup:team-curate` |
-| Auditing memory dir for bloat | `team-setup:audit-memory` |
-| Checking files for glossary drift | `team-setup:glossary-check` |
+| Auditing memory dir for bloat | `/team-setup:audit-memory` - user runs it, not model-invoked |
+| Checking files for glossary drift | `/team-setup:glossary-check` - user runs it, not model-invoked |
 | Writing a JIRA ticket | `team-setup:write-ticket` |
 | Writing a technical plan | `team-setup:write-tech-plan` |
 | Writing product requirements | `team-setup:write-product-doc` |

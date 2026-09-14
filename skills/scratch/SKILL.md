@@ -1,6 +1,7 @@
 ---
 name: scratch
 description: Mid-session scratch notes - use to capture working thoughts, intermediate findings, or to-dos that aren't worth a memory file but are too important to lose between turns. Invoke when the user says "note that", "save this", or you're about to lose state across a long workflow.
+disable-model-invocation: true
 ---
 
 You are writing a mid-session scratch note.

@@ -22,6 +22,11 @@ Write PR descriptions that read like a human wrote them - high-level overview, e
 
 ## Writing Rules
 
+### Size - the whole description fits on one screen
+- About ten lines of prose across all sections. What: 3 bullets. Why: the one or two decisions a reviewer can't get from the diff. How tested: 2 lines. Notes: only what would surprise a reviewer, else drop the section.
+- The PR is not the session log. What we learned along the way (dead ends, data findings, history, follow-ups) goes to `docs/` or a ticket, not the description. If a bullet exists because we know it, not because the reviewer needs it, cut it.
+- Correction that made this rule, 2026-09-11: a 15-bullet description for a two-function fix - "every time it should be super short".
+
 ### Tone - match our ticket language
 - "we" language: "we added", "we block", "we already have"
 - Describe what happens, not what was coded: "we block charge creation on metered add-ons" not "added ValidationError raise in _validate_rhino_no_fees"
@@ -31,7 +36,7 @@ Write PR descriptions that read like a human wrote them - high-level overview, e
 
 ### What section - high-level only
 - Describe changes in terms of behavior: "we now block X", "we added Y capability"
-- 3-5 bullets max - each one a meaningful change a reviewer should understand
+- 3 bullets - each one a behavior change a reviewer should understand
 - Don't list files. Don't describe code structure. Reviewers can read the diff.
 - Use the same phrasing style as our ticket requirements: "When we fail to calculate X, fall back to Y"
 
@@ -57,5 +62,4 @@ Write PR descriptions that read like a human wrote them - high-level overview, e
 - Implementation details obvious from the diff
 - Repeating the ticket description
 - Over-explaining standard patterns
-- Long bullet lists - if you have 8+ bullets, you're too detailed
 - Robot language: "The system ensures...", "This implementation provides..."
