@@ -48,10 +48,21 @@ if [ -z "$file_path" ] && [ -n "$command_text" ]; then
     *">"*|*"tee "*|*"sed -i"*|*".write("*|*"writeFileSync"*|*"'w'"*|*'"w"'*) ;;
     *) exit 0 ;;
   esac
-  file_path=$(printf '%s' "$command_text" \
-    | grep -oE "[A-Za-z0-9_./-]+\.(py|ts|tsx|js|jsx)([^A-Za-z0-9]|$)" \
-    | grep -oE "[A-Za-z0-9_./-]+\.(py|ts|tsx|js|jsx)" \
-    | head -1 || true)
+  # The write target is what follows the redirect or tee, not the first path the command
+  # mentions - a heredoc writing docs can name code files in its prose. A shell redirect, not
+  # an arrow in code (`=>`, `->`).
+  targets=$(printf '%s' "$command_text" \
+    | grep -oE "(^|[^=<>-])(>>?|tee( -a)?)[[:space:]]*[A-Za-z0-9_./-]+" \
+    | sed -E 's/^.?(>>?|tee( -a)?)[[:space:]]*//' || true)
+  if [ -n "$targets" ]; then
+    file_path=$(printf '%s\n' "$targets" | grep -E "\.(py|ts|tsx|js|jsx)$" | head -1 || true)
+  else
+    # No redirect: the target is the path handed to sed -i, open() or Path().
+    file_path=$(printf '%s' "$command_text" \
+      | grep -oE "(sed -i[^|;&]*[[:space:]]|(open|Path)\(['\"])[A-Za-z0-9_./-]+\.(py|ts|tsx|js|jsx)" \
+      | grep -oE "[A-Za-z0-9_./-]+\.(py|ts|tsx|js|jsx)$" \
+      | head -1 || true)
+  fi
 fi
 
 [ -z "$file_path" ] && exit 0
@@ -82,5 +93,17 @@ House code style applies to this file (skills/SHARED.md; also the project's $ski
 - Editing a type, list or signature? Re-read the comment above it - a stale count or name there
   is the most common thing review catches.
 REMINDER
+
+case "$file_path" in
+  *test*|*spec*)
+    cat <<REMINDER
+Test file (SHARED.md "Tests that actually pin behaviour"):
+- Run every new test against the unfixed code and watch it fail first.
+- A matcher that cannot fail on that node is not an assertion: toHaveText('') on an <input> always
+  passes - assert what the user sees (toHaveValue).
+- New surface the test asserts on gets a data-testid in the same change; match copy only to narrow.
+REMINDER
+    ;;
+esac
 
 exit 0

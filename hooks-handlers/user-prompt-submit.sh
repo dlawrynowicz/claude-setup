@@ -43,7 +43,7 @@ if result=$(match_skill "$prompt_lower"); then
 fi
 
 if [ -n "$matched_skill" ]; then
-  msg="REMINDER: user request matches team-setup:${matched_skill} trigger (${matched_kind}). Per using-team-setup, you MUST check this skill BEFORE responding. Invoke via the Skill tool. If you've already determined a different team-setup skill is more appropriate, invoke that one instead — but DO invoke a skill before ad-hoc bash/grep exploration. The 1% rule applies: brainstorm/debug/plan/etc. are designed for these triggers; bash is the fallback when no skill matches."
+  msg="REMINDER: user request matches team-setup:${matched_skill} trigger (${matched_kind}). Per using-team-setup, you MUST check this skill BEFORE responding. Invoke via the Skill tool. If you've already determined a different team-setup skill is more appropriate, invoke that one instead. If another installed plugin has a skill for this exact stack and task, use it for the specifics; team-setup's process skills (debug, tdd) still set the method — but DO invoke a skill before ad-hoc bash/grep exploration. The 1% rule applies: brainstorm/debug/plan/etc. are designed for these triggers; bash is the fallback when no skill matches."
 
   if command -v jq >/dev/null 2>&1; then
     jq -n --arg ctx "$msg" '{
