@@ -9,7 +9,7 @@ Scaffold a new feature folder. Idempotent - never overwrites.
 
 ## Required preparation
 
-1. Confirm the feature name with the user. Use kebab-case (e.g. `deposit-alternative`, `team-setup-plugin`).
+1. Confirm the feature name with the user. Use kebab-case (e.g. `usage-billing`, `team-setup-plugin`).
 2. Run `git branch --show-current` to record the branch.
 3. Today's date as `YYYY-MM-DD`.
 

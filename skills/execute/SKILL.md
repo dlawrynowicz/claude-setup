@@ -39,6 +39,8 @@ For each task:
 3. Run verifications as specified (test commands, expected output).
 4. Mark as completed.
 
+While tasks remain, end each reply with a short **Deferred** list - lint, migrations, docs, follow-ups noticed along the way - so nothing gets lost before the final check.
+
 The PostToolUse hooks fire automatically:
 - `capture-nudge` (≥10 lines Write/Edit) - suggests `/team-setup:doc-capture` for capturing what changed
 - `review-required` (≥50 lines Write/Edit) - blocks the next turn until review evidence

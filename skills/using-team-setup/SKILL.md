@@ -72,7 +72,8 @@ Match user intent to skill:
 | Writing a technical plan | `team-setup:write-tech-plan` |
 | Writing product requirements | `team-setup:write-product-doc` |
 | Writing a PR description | `team-setup:write-pr-description` |
-| Writing an E2E test plan | `team-setup:write-e2e-test-plan` |
+| Reviewing someone else's PR against its ticket | `team-setup:review-pr` |
+| Writing an E2E test plan | `team-setup:write-e2e-test-plan`, or a stack-specific plan skill from another installed plugin |
 | Replying to QA | `team-setup:reply-to-qa` |
 | Updating local docs | `team-setup:update-docs` |
 
@@ -102,6 +103,8 @@ When multiple skills could apply, use this order:
 1. **Process skills first** (`brainstorm`, `debug`) - these determine HOW to approach the task
 2. **Implementation skills second** (`execute`, `tdd`) - these guide execution
 3. **Capture skills last** (`doc-capture`, `doc-adr`) - these record after the fact
+
+A skill from another installed plugin built for this exact stack (e.g. a Playwright plugin for e2e work) beats the generic team-setup skill for the same job - test plans, debugging specifics, capturing what was learned. Team-setup's process skills (`debug`, `tdd`) still set the method; the stack skill supplies where to look and what's true.
 
 - "Let's build X" → `brainstorm` first, then `plan`, then `execute`.
 - "Fix this bug" → `debug` first, then `tdd`-driven fix, then `discipline-check`.

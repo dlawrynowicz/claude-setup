@@ -51,6 +51,8 @@ You **must** complete each phase before proceeding to the next.
 
 **BEFORE attempting ANY fix:**
 
+0. **Load the stack skill** - if another installed plugin has a skill for failures in this stack (e.g. a Playwright plugin's run-debug skill for e2e specs), invoke it now. It lists the known causes and where to look; this process stays the method.
+
 1. **Read error messages carefully** - don't skip past errors or warnings. They often contain the exact solution. Read stack traces completely. Note line numbers, file paths, error codes.
 
 2. **Reproduce consistently** - can you trigger it reliably? What are the exact steps? If not reproducible → gather more data, don't guess.
@@ -76,6 +78,8 @@ You **must** complete each phase before proceeding to the next.
    - What called this with bad value?
    - Keep tracing up until you find the source
    - Fix at source, not at symptom
+
+6. **Mark each step of the chain** - verified (`file:line`, a command's output, or data) or assumed. Present the chain, not just the conclusion; an assumed step is the next thing to check. Data that only prod has: write a helper (SHARED.md "Prod data helpers").
 
 ### Phase 2: Pattern analysis
 

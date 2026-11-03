@@ -1,118 +1,53 @@
 ---
 name: write-e2e-test-plan
-description: Generate E2E test plans for features - what to test, why, and what data you need. Use when completing a feature, preparing for QA, or planning manual/automated testing.
+description: MUST use when writing an E2E or QA test plan for a feature - what to test beyond the acceptance tests, why, and what data has to exist. Use when finishing a feature or preparing for QA.
+argument-hint: <ticket or feature>
 ---
 
-# Write E2E Test Plan
+# write-e2e-test-plan
 
-Generate test plans that answer: what do we need to test to be confident this feature works? Covers happy paths, edge cases, and regressions - written so QA, PM, or another engineer can execute them.
+What QA, PM or another engineer runs to trust the feature: the risks the acceptance tests don't cover.
 
-## Inputs
+## Before you start
 
-- `$ARGUMENTS` - feature name, ticket reference, or product doc reference
+- Read [SHARED.md](../SHARED.md) - voice, "Given/When/Then".
+- Read the ticket's acceptance tests and the product doc.
+- Read the diff, to see what actually changed and what else touches it.
+- A stack-specific test-plan skill from another installed plugin adds how each scenario gets its data and whether it becomes an automated spec.
 
-## Process
-
-1. Read shared rules: [SHARED.md](../SHARED.md) - tone, terminology, domain knowledge
-2. Read the relevant product doc or ticket for requirements and acceptance tests
-3. Read the implementation to understand what actually changed (git diff, modified files)
-4. Identify test scenarios beyond what acceptance tests cover - edge cases, regressions, integration points
-5. Write the test plan using the structure below
-6. Review using the checklist at the bottom
-
-## Structure
+## The plan
 
 ```markdown
-# E2E Test Plan: <Feature Name>
+# E2E test plan: <feature>
 
 ## What changed
+One paragraph: what it does, who it affects, where it shows up.
 
-One paragraph summary of the feature - what it does, who it affects, where it shows up.
+## Test data
+What has to exist first: accounts, settings, records in specific states.
 
-## Test data setup
-
-What needs to exist before testing:
-- Accounts, plans, add-ons, seats, etc. - whatever the feature reads
-- Specific configurations that enable the feature
-- Existing transactions in specific states
-
-## Test scenarios
-
-### <Area 1> (e.g., "Quote creation", "Start Application modal")
-
-#### Scenario 1: <descriptive title>
-
-**Why:** <one line - what risk does this test mitigate?>
-
-**Given** ...
-**When** ...
-**Then** ...
-
----
-
-#### Scenario 2: ...
-
-### <Area 2> (e.g., "Lease profile change mid-application")
-
-...
+## Scenarios
+### <Area, where in the UI>
+#### Scenario 1: <title>
+**Why:** <the risk it covers>
+Given / When / Then
 
 ## Regression risks
-
-Things that might break because of this change:
-- <Area> - <why it might be affected>
-- <Area> - <why it might be affected>
+- <Area> - <why our change could break it>
 
 ## Not in scope
-
-What this test plan does NOT cover and why.
+What this plan leaves out, and why.
 ```
 
-## Writing Rules
+## Writing it
 
-### Scenario Organization
-- Group by user-facing area (where in the UI), not by code path
-- Order within group: happy path first, then edge cases, then error cases
-- Each scenario gets a "Why" line - if you can't explain why it matters, drop it
+- Only what the acceptance tests don't cover. Reference them ("covered by ticket tests 1-4"), don't copy them.
+- Look where things meet: state changes, related features, roles, data that existed before the feature, flows that share our code.
+- Every scenario has a **Why**. No risk to name - drop it.
+- Group by area of the UI; happy path, then edge cases, then errors.
+- Steps at the level a tester thinks in ("select the Annual plan"), with what they should see.
+- No unit-level cases, no code names, nothing that can't happen in production.
 
-### Scenario Quality
-- Every scenario must test something the acceptance tests DON'T already cover
-- Don't duplicate acceptance tests - reference them ("Covered by ticket Test 1-4")
-- Focus on integration points - where different parts of the feature meet
-- Focus on state transitions - what happens when you go from state A to B
-- Focus on regressions - what existing behavior could this change break
+## Done when
 
-### What to Test and Why
-- **Happy paths** - does the feature work as designed? (acceptance tests usually cover this)
-- **Edge cases** - what about empty states, max values, concurrent actions?
-- **Cross-feature interactions** - does this feature play nicely with related features?
-- **Role/permission variations** - does it work for all relevant user types?
-- **Data migration** - what about existing data created before this feature?
-- **Regressions** - what existing flows touch the same code we changed?
-
-### What NOT to Include
-- Unit test scenarios - those belong in code, not a test plan
-- Technical implementation details - no function names, model fields, code paths
-- Scenarios that are already acceptance tests in the ticket - just reference them
-- Unrealistic scenarios that can't happen in production
-
-### Format
-- Use `#### Scenario N:` headers (same as ticket acceptance tests)
-- Bold `**Given**`/`**When**`/`**Then**`/`**And**` keywords
-- `---` separators between scenarios
-- Concrete data (names, amounts, dates) - not abstract descriptions
-- "Why" line explains the risk, not the requirement
-
-### Tone
-- Write for someone who will execute these tests - be specific enough to follow
-- Don't over-specify UI steps ("click the dropdown, select...") - describe the action at the right level ("select the Corporate lease profile")
-- Include expected visual outcomes where relevant ("the fee should appear in the pricing breakdown")
-
-## Review Checklist
-
-After writing, check:
-- Does every scenario have a "Why" that justifies its existence?
-- Are acceptance tests referenced, not duplicated?
-- Are regression risks specific (not generic "might break something")?
-- Would a QA engineer know exactly what to do from reading this?
-- Are cross-feature interactions covered?
-- Is existing data / migration considered?
+- A QA engineer can run every scenario without asking a question.

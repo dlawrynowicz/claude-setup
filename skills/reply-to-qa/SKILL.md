@@ -1,53 +1,27 @@
 ---
 name: reply-to-qa
-description: Write replies to QA engineers, PMs, teammates, or a reviewer on a PR - bug reports, questions, behavior clarifications, review comments. Use when drafting any response to a person.
+description: MUST use when drafting any reply to a person - QA bug reports, PM or teammate questions, PR review comments and PR feedback. Answer first, three sentences at most.
+argument-hint: <the message to answer>
 ---
 
-# Reply to QA / Team
+# reply-to-qa
 
-Write replies that read like a teammate explaining behavior - direct, factual, no robot-speak.
+A reply that answers in the first sentence.
 
-## Inputs
+## Before you start
 
-- `$ARGUMENTS` - the bug report, question, or behavior to respond to
+- Read [SHARED.md](../SHARED.md) - "Answering a person", "Handing text over", "Review feedback is a claim".
+- Work out whether it's a bug, expected behavior, or a decision someone has to make. PR feedback: check each comment against the code before agreeing.
 
-## Process
+## Writing it
 
-1. Read shared rules: [SHARED.md](../SHARED.md) - tone, terminology
-2. Understand the reported behavior and whether it's a bug or expected
-3. Write the reply following the rules below
+- First sentence is the answer: works as expected, confirmed bug, agreed, disagreed, or needs a decision.
+- Then the fact that settles it, and where to check: a `file:line` for a reviewer; the setting or screen for QA and Product (no code names for them).
+- A config issue: say where the setting lives. Next step, if any, last.
+- A root-cause comment: one short paragraph on what went wrong, one on what we did.
+- A behavior matrix only when they need it to check the answer.
+- Don't retell how we found it or restate their comment. No apologizing for correct behavior.
 
-## Writing Rules
+## Done when
 
-### Tone - same as our tickets and PRs
-- "we" language: "we filter", "we keep", "we only exclude"
-- Describe behavior as fact: "a connected usage source prices metered add-ons - flat-rate add-ons stay visible"
-- Short sentences. No filler. No hedging.
-- Reference your project's domain concepts by their real names, not paraphrases
-- Don't over-explain - one clear sentence beats three cautious ones
-
-### Structure
-- The whole reply is a few sentences, sections included. A root-cause comment is one short paragraph on what went wrong and one on what we did - not a report. Everything we read to get there stays out; a ticket comment is not the investigation log.
-- Lead with the answer: working as expected, confirmed bug, or needs investigation
-- Explain the behavior in 2-3 sentences max - what we do and why
-- If relevant, include the filtering/logic matrix so they can verify
-- If it's a config issue, point to where the setting lives
-- End with next steps if any - "if the fee should be a deposit, mark it refundable in RO settings"
-
-### Replying on a PR
-
-- First sentence is the answer: agreed, disagreed, or this needs a decision. Three sentences is the ceiling, not the target.
-- Give the one fact that settles it, and a `file:line` so they can check it themselves. A reviewer is already in the code.
-- Don't retell how you found it, don't restate their comment back to them.
-- GitHub markdown here, not JIRA.
-
-### Output format
-- Always output inside a markdown code block so the user can copy-paste directly
-- JIRA or Slack: `*bold*` for bold, `||heading||` for table headers, `|cell|` for table rows. No HTML, no GitHub-flavored markdown
-- One code block per reply, so each can be pasted into its own thread
-
-### What to avoid
-- Apologetic tone - if it's working correctly, say so
-- Code references when replying to QA or Product - they don't need file paths or method names
-- Over-qualifying: "I believe", "it seems like", "it might be"
-- Walls of text - keep it scannable
+- Each reply sits in its own code block, three sentences or fewer, ready to paste.

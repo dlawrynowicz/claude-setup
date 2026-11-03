@@ -27,7 +27,7 @@ Ask the user: is this decision **system-wide** (affects multiple features or the
 
 1. List existing ADRs in the target dir.
 2. Find the highest number. Add 1. Zero-pad to 4 digits.
-3. Title in kebab-case (e.g. `0007-use-postgres-for-rentals.md`).
+3. Title in kebab-case (e.g. `0007-use-postgres-for-invoices.md`).
 
 ## Frontmatter shape
 

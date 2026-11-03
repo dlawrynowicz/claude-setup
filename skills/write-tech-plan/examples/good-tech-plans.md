@@ -106,9 +106,8 @@ pricing - these stay as individual groups.
 
 Product doc gap flag
 ```
-{warning}No product doc exists for the Metering v2 requirements.
-This tech plan includes minimal context to be readable, but product requirements
-should be documented separately with /write-product-doc.{warning}
+> **No product doc yet** for the Metering v2 requirements. This plan carries just enough
+> context to read on its own; the requirements belong in a product doc.
 ```
 
 Open questions - always last, concrete

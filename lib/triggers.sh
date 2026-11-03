@@ -20,7 +20,7 @@ match_skill() {
       printf '%s\t%s\n' "reply-to-qa" "reply to a person"
       return 0
       ;;
-    *"write a ticket"*|*"write the ticket"*|*"jira ticket"*)
+    *"write a ticket"*|*"write the ticket"*|*"jira ticket"*|*"new ticket"*|*"create a ticket"*|*"follow-up ticket"*|*"followup ticket"*|*"ticket for"*)
       printf '%s\t%s\n' "write-ticket" "ticket"
       return 0
       ;;
@@ -28,8 +28,29 @@ match_skill() {
       printf '%s\t%s\n' "write-pr-description" "PR description"
       return 0
       ;;
-    *"fix the "*|*"fix this"*|*"fix a bug"*|*"bug"*|*"failure"*|*"broken"*|*"not working"*|*"error"*|*"crash"*|*"failing test"*)
+    # Before discipline-check, whose "review the" would swallow "review the pr".
+    # A bare PR link is not enough: feedback on our own PR carries one too.
+    *"review pr"*|*"review the pr"*|*"review this pr"*|*"review their pr"*|*"review"*"pull request"*|*"review"*"/pull/"*)
+      printf '%s\t%s\n' "review-pr" "reviewing someone's PR"
+      return 0
+      ;;
+    *"pr feedback"*|*"review feedback"*|*"more feedback"*|*"feedback for"*|*"feedback on"*|*"review comments"*)
+      printf '%s\t%s\n' "reply-to-qa" "PR feedback: verify each comment, fix, reply"
+      return 0
+      ;;
+    # Before debug, whose "error" would swallow "review the error handling".
+    *"review my"*|*"check my code"*|*"discipline check"*|*"review the"*)
+      printf '%s\t%s\n' "discipline-check" "review"
+      return 0
+      ;;
+    *"fix the "*|*"fix this"*|*"fix "[a-z]*-[0-9]*|*"fix a bug"*|*"bug"*|*"failure"*|*"broken"*|*"not working"*|*"error"*|*"crash"*|*"failing"*|*" fails"*|*" fail "*)
       printf '%s\t%s\n' "debug" "bug/failure"
+      return 0
+      ;;
+    # Before brainstorm, whose "implement" would swallow "implementation plan".
+    # Not bare "spec": a Playwright or jest spec is a test file, not a design spec.
+    *"plan this"*|*"write a plan"*|*"implementation plan"*|*"from the spec"*|*"from this spec"*|*"based on the spec"*)
+      printf '%s\t%s\n' "plan" "planning"
       return 0
       ;;
     *"new feature"*|*"add a feature"*|*"build a feature"*|*"add functionality"*|*"adding"*|*"implement"*|*"design"*|*"create a"*)
@@ -40,16 +61,8 @@ match_skill() {
       printf '%s\t%s\n' "brainstorm" "adding/building/creating"
       return 0
       ;;
-    *"plan this"*|*"write a plan"*|*"implementation plan"*|*"spec"*)
-      printf '%s\t%s\n' "plan" "planning"
-      return 0
-      ;;
     *"learn from this"*|*"learn from the feedback"*|*"so we don't repeat"*|*"same mistake"*|*"update the skills"*|*"update our skills"*)
       printf '%s\t%s\n' "harvest" "turning findings into rules"
-      return 0
-      ;;
-    *"review my"*|*"check my code"*|*"discipline check"*|*"review the"*)
-      printf '%s\t%s\n' "discipline-check" "review"
       return 0
       ;;
     *"capture this"*|*"document this"*|*"write up"*|*"capture session"*)

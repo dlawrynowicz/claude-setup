@@ -84,7 +84,7 @@ What's NOT allowed inline:
 
 After every section has been individually approved by the user (per the per-section ASK+WAIT pattern in step 4):
 
-1. Confirm a feature name in kebab-case with the user (e.g. `team-setup-plugin`, `deposit-alternative`).
+1. Confirm a feature name in kebab-case with the user (e.g. `team-setup-plugin`, `usage-billing`).
 2. **MUST invoke `/team-setup:doc-feature <name>`** to scaffold `docs/features/<name>/` with starter `design.md`, `plan.md`, `notes.md` (frontmatter pre-filled). NEVER write design content to a file directly without first scaffolding via `doc-feature`.
 3. Fill in the scaffolded `design.md` with the validated design content (the consolidated version of the approved sections).
 4. Self-review for placeholders, contradictions, scope, ambiguity. Fix inline. No re-review needed - just fix and move on.

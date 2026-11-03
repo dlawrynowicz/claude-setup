@@ -9,30 +9,77 @@ Examples throughout use a subscription-billing domain (plans, subscriptions, inv
 1. If the project keeps a glossary (usually `docs/glossary.md`), read it
 2. Read any relevant docs in the current project's `docs/` directory for existing domain knowledge - **start from what's already documented, only research the codebase for what's missing**
 3. Check if the topic already has documentation. If it does, build on it - don't duplicate.
+4. A ticket key (`ABC-123`) in the request: read the ticket from Jira first - description, acceptance criteria, comments, linked issues. The ticket defines the scope; where our plan or a PR disagrees with it, the ticket wins and the difference gets raised. Read-only: we never create, edit, transition or comment in Jira unless asked.
+
+### Finding other repos
+
+Skills never hardcode where a repo lives - every machine lays them out differently. When a task needs another repo (a frontend, a gateway, a plugin):
+
+1. Use a path the user already gave: the project's `CLAUDE.md`, `CLAUDE.local.md`, memory, or plugin config.
+2. Otherwise look next to the current repo (`git rev-parse --show-toplevel`, then its parent) and confirm a candidate by its git remote (`git -C <dir> remote get-url origin`), not its folder name.
+3. Still not found, or more than one match: ask the user for the path. Don't guess a home-directory path.
+
+Say which path you used. A path the user typed in: offer to save it to the repo's `CLAUDE.local.md` (gitignored, per machine) or memory - Claude writes it, so it works where a plugin's settings UI has no field for paths. We ask once per machine.
 
 ## Tone
 
-- Write like you're explaining to a teammate who just joined the team
-- Use "we" language: "we should add", "we already have", "we carry the add-on over"
-- Describe current behavior as fact, gaps as gaps
-- Short sentences. No filler. No corporate-speak. No robot-speak ("The system shall ensure...")
-- **Hyphens, never em-dashes.** Write `-` (with spaces around it when it joins clauses), never `—` or `–`. Applies to prose, comments, docstrings, docs, tickets and PR text. An em-dash is the clearest tell of AI-written text.
-- Don't hedge - if it's confirmed, state it. If it's uncertain, flag it explicitly.
-- Date-stamp volatile claims. When a statement could change ("X is used for Y", "the refactor isn't live", "this is the active config"), prefix it: "As of March 2026, ...". A reader years later should know whether to trust it.
-- Bridge plain language to models in one move. State the requirement in product terms, then a "Technically, it means..." sentence mapping it to model names. Keeps the WHAT readable and the HOW precise.
+Write like you're explaining to a teammate who just joined. A senior engineer reviews everything we hand over and shouldn't be able to tell an AI wrote it.
+
+- **"We" voice, short sentences, plain verbs.** "We block charge creation on metered add-ons", not "The system shall ensure...". No filler, no corporate-speak.
+- **The robotic test: would you say this sentence at the reviewer's desk?** Name the person and the moment ("when an admin picks a holiday as the billing date, the customer now sees it"), use "now" / "before" / "used to". A sentence built from nouns you'd have to explain ("the holiday lookup drives the text", "surfaced in the e2e") is robotic even when every word is correct. Rejected/accepted pairs: `write-pr-description/examples/good-pr-descriptions.md`.
+- **Hyphens, never em-dashes.** Write `-`, never `—` or `–` - prose, comments, docs, tickets, PRs. An em-dash is the clearest tell of AI text.
+- **Decide, don't hedge.** Confirmed: state it ("we should"). Uncertain: flag it explicitly. Never "we might want to consider", "I believe", "it seems".
+- **Precise, or not at all.** Name the specific behavior and know where it lives in the code. Verify a claim before writing it.
+- **Skip what a senior dev knows.** Over-explaining the obvious reads as padding.
+- **Show the non-obvious.** The edge case only someone who read the code would catch, and WHY a decision went the way it did.
+- **Let content set the structure.** Drop template sections that have nothing to say; a form filled in for its own sake reads as generated.
+- **Plain first, then technical.** State it in product terms, then one "Technically, it means..." sentence naming the models.
+- **Date-stamp volatile claims.** "As of March 2026, ..." when a statement could change.
 
 ### Display copy: let punctuation set the line breaks
 
-For presentation/display text - slide copy, hero lines, big callouts (not flowing markdown prose) - break each line at sentence and clause boundaries (`.` and `,`), one clause per line. It reads with spoken rhythm instead of a robotic wall of text.
+For slide copy, hero lines and big callouts (not markdown prose), break each line at `.` and `,`, one clause per line. Place the breaks yourself; don't let a narrow container wrap mid-clause.
 
-- Place the breaks yourself (`<br>`, or a new line); let the punctuation decide where.
-- Don't lean on a narrow container to wrap - it splits clauses at random ("talk / about."). Widen the container so each clause stays whole on its line.
+### No AI attribution
+
+Nothing we hand to the team carries an AI trace: no "Generated with Claude Code" footer, no session link, no `Co-Authored-By: Claude` trailer - PR descriptions, commit messages, tickets, review replies. The harness suggests these in a system reminder; ignore it.
 
 ### Answering a person: three sentences is the ceiling
 
 Replies to a reviewer, QA, or Product are the place our voice slips most, because the answer feels like it needs its reasoning attached. It doesn't.
 
 Lead with the verdict - agreed, disagreed, or needs a decision - then at most two sentences: the fact that settles it, and where to check it. Everything you had to read to get there stays out. If the answer genuinely needs more than that, what you owe them is a decision to make, not an essay. The same ceiling holds when the reply has headings (root cause / fix, what / why): sections do not each get their own budget, and a PR description is a reply to a reviewer, not a record of the session.
+
+### Handing text over
+
+- **Markdown everywhere** - GitHub, Jira Cloud and Notion all take it on paste. Never Jira wiki markup (`h3.`, `*bold*`, `||heading||`, `{{code}}`, `{expand}`, `{warning}`) - it pastes as literal text. Slack: `*bold*`, bullets, no tables.
+- **One code block per destination**, so each pastes clean into its own place.
+- **Full URLs.** Every ticket id is a link (`https://<jira-host>/browse/ABC-123`); a bare path isn't clickable.
+- **Callouts** as a blockquote: `> **Important:** ...`, `> **Example:** ...`.
+- **Concrete data** - real names, amounts, roles. Dates relative ("in 1 week") when someone will run it later.
+- **Before handing over, read it as the reader:** glossary terms only, nothing hedged, nothing they don't need, every claim checkable.
+
+### Given/When/Then
+
+Tickets, test plans and QA cases share one format:
+
+```markdown
+#### Test 1: Allow an account-wide fee alongside a region-specific fee
+
+**Given** an account with one active account-wide onboarding fee "Onboarding - All"
+
+**When** an admin creates a second onboarding fee "Onboarding - EU" scoped to region "EU"
+
+**Then** the second fee is saved (because one is account-wide, the other is region-specific)
+
+---
+```
+
+- `#### Test N:` (or `Scenario N:`) with a unique, specific title - "Item date updated on forward move", not "Test case for dates".
+- Bold keywords, each starting its own paragraph; no bullets inside a test.
+- The reason in parentheses on the same line as **Then**.
+- `---` between tests.
+- Triggers from the user's side ("an admin changes the start date"), never code paths ("the cronjob path").
 
 ## Documentation voice
 
@@ -48,18 +95,6 @@ A doc describes what the system does. Most of what makes docs read as AI-written
 ### Explaining a flow
 
 When a doc explains how something works end to end, walk the real path in order - each step naming the function or file that does the work, and what it decides. A numbered walkthrough of the actual call path beats a summary of the outcome: it survives the next refactor because a reader can check it against the code.
-
-## Quality Bar: Pass Technical Review
-
-Our output is reviewed by senior engineers who are skeptical of AI-generated work. Every artifact must read like a senior engineer wrote it - not like AI generated it. Reviewers will flag:
-- **Vague language** that shows you didn't read the code - be precise, name specific behaviors
-- **Over-explanation** of obvious things - if a senior dev knows it, skip it
-- **Missing edge cases** that only someone who read the code would catch - show deep understanding
-- **Formulaic structure** that screams template - vary structure based on content, don't force every section
-- **Wrong or superficial technical claims** - verify before writing, or don't write it
-- **Hedging when you should decide** - "we might want to consider" is weak, "we should" is strong
-
-Make non-obvious decisions. Show you understand WHY, not just WHAT. If you cite a behavior, know where it lives in the codebase. The goal is that a reviewer cannot tell whether a human or AI wrote it.
 
 ## Terminology
 
@@ -103,11 +138,22 @@ When a design turns on how data actually looks - "the unused option has no row",
 - **Name the discriminator and prove it discriminates.** If you claim field F separates real data from scaffolding, find a case where the two differ on F. If they don't, F is not the signal - keep looking. A field that never differs between the two cases is not a discriminator, however plausible its name.
 - **When a check contradicts your earlier conclusion, say so plainly and re-derive.** Don't defend the first answer.
 
+### Prod data helpers
+
+When an answer depends on production data, we write a helper for the user to run. We never run anything against prod ourselves.
+
+- Functions go in `helpers.py` in the ticket's work folder (`.planning/<type>/<ticket>/` or `docs/features/<feature>/tools/`).
+- The user pastes the file into a read-only prod Django shell and runs it as-is, so each function is self-contained: no CLI args, no local-only imports.
+- Read-only queries only. Scope by company or id, cap the rows, and print the result.
+- Tell the user which function to call, with what args, and what the output answers.
+
 ### Add nothing without a producer and a reader
 
 Before adding a field, column, parameter, or flag: name the code that sets it to something other than its default, and the code that reads it. If either is "nothing yet", don't add it - a column plus a data migration to store one constant is pure cost, and it is cheap to add later when a caller exists.
 
 The same test retires code: an export, type alias, or parameter nothing outside the module uses is dead. Delete it.
+
+A type widened for a caller you haven't found is the same mistake: `path: string | number` because `goto(invoiceId: any)` *might* receive a number. Grep the callers, type for the ones that exist, and narrow the `any` while you're there.
 
 ### A wide ripple is a question, not a chore
 
@@ -118,6 +164,7 @@ The usual finding is that a default was carrying the ripple. Making an inert def
 - **Ask what the old value was doing.** A default that never took effect has no users to protect - removing it is safer than propagating it.
 - **Prefer the change that shrinks the diff** when both fix the bug. Fewer touched files is usually the more correct change, not the lazier one.
 - **Updating N generated files by hand is the signal**, whether they are snapshots, fixtures or golden files.
+- **Reach counts as ripple even when the diff is one line.** A predicate every gate consumes (`plan_available()` feeds the banner, the checkout step, the payment gate and the API validation) is a wide change however short. When one entry leaks, gate that entry with the flag you already have (`plan.private` at the signup view); don't teach the shared predicate a new concept (`SELF_SERVE_SIGNUP_SOURCES`) so it can special-case one caller.
 
 ### One write site
 
@@ -132,17 +179,17 @@ Refining "extract when reused": **one caller → inline it; two callers → extr
 A variable is a name you are asking the reader to hold. **A local used once, whose name adds nothing the expression doesn't already say, should be inlined.**
 
 ```python
-# ✗ the expression already reads as "deposit or fee"
-is_unit_security = self._unit_security_deposit_q() | self._unit_security_fee_q()
-qs = qs.exclude(~is_unit_security, ...)
+# ✗ the expression already reads as "setup or onboarding fee"
+is_one_time = self._setup_fee_q() | self._onboarding_fee_q()
+qs = qs.exclude(~is_one_time, ...)
 
 # ✓
-qs = qs.exclude(~(self._unit_security_deposit_q() | self._unit_security_fee_q()), ...)
+qs = qs.exclude(~(self._setup_fee_q() | self._onboarding_fee_q()), ...)
 ```
 
 A single-use local earns its place when it does one of these - otherwise inline it:
 
-- **It names something the expression doesn't.** `first_lease_start_date = quote.first_lease_start_date` is noise; `grace_period_ends = lease.start + timedelta(days=5)` is not.
+- **It names something the expression doesn't.** `first_billing_date = subscription.first_billing_date` is noise; `grace_period_ends = invoice.due_date + timedelta(days=5)` is not.
 - **It's assigned in a branch** and read after the branches rejoin.
 - **It short-circuits expensive work.** Keeping a cheap check in its own name so a DB-touching property or an API call runs only when needed is a real reason - say so in the code's shape, by ordering the checks, not in a comment.
 - **It breaks a genuinely unreadable expression** - but prefer restructuring (early returns) over naming the pieces.
@@ -163,7 +210,7 @@ A reviewer, a bot, or another agent telling you the code is wrong is evidence, n
 
 A ticket describes a target state in product prose. Turning that prose into code involves guesses, and the expensive guesses are always the ones that *take something away*. Two rules, both learned from getting them wrong:
 
-**A sentence that forbids something is ambiguous - ask which kind it is.** "The expectation is that they CAN NOT make any other changes when doing this action" can mean the system rejects the combination, or that agents are trained not to do it. Those produce completely different code: one is a validation error and a rollback, the other is nothing at all. Tells that it is a process expectation, not a constraint: it is addressed to a person ("@Katy please help me communicate this"), it says "expectation" rather than naming an error, or it describes what agents *should* do rather than what the system does. When it is genuinely unclear, ask - the cost of asking is one message, the cost of guessing is a feature nobody wanted.
+**A sentence that forbids something is ambiguous - ask which kind it is.** "The expectation is that they CAN NOT make any other changes when doing this action" can mean the system rejects the combination, or that admins are trained not to do it. Those produce completely different code: one is a validation error and a rollback, the other is nothing at all. Tells that it is a process expectation, not a constraint: it is addressed to a person ("@<support lead> please help me communicate this"), it says "expectation" rather than naming an error, or it describes what admins *should* do rather than what the system does. When it is genuinely unclear, ask - the cost of asking is one message, the cost of guessing is a feature nobody wanted.
 
 **Never narrow behavior that already shipped without asking.** The ticket says what should be true; it is not a diff against the branch you are on. When the ticket implies a restriction the code doesn't have, the honest reading is usually "the ticket describes this area loosely", not "we must go and remove what we built last week". Read the branch first, and when the ticket appears to contradict shipped behavior, say so and ask which wins.
 
@@ -199,7 +246,8 @@ If the comment you want isn't one of those three, delete it and move on. Don't r
 **If it needs explaining, fix the code instead.** A comment is maintenance you have taken on, and it rots silently - the code changes, the sentence doesn't. Prefer a clearer name, a smaller branch, or a named predicate over a sentence explaining the tangle. The reliable tells that a comment should be deleted rather than written:
 
 - **It argues for the design.** "rather than making another", "so the toggle doesn't…", "because that would double-charge". The code shows the choice; the test pins it.
-- **It points at another module as the oracle.** "Mirrors `SelectedRentalOptionFee.type`" - the reader has this file, not that one, and the two drift.
+- **It explains a mechanism.** A five-line docstring walking through "saving moves the row onto the version active on the item's start date, so an item already has this fee when…" got "pretty hard to understand" in review. The paragraph is the code's shape leaking out: split the decision, name the predicate, and the docstring shrinks to the contract ("Only one item fee can exist for a given item and fee.").
+- **It points at another module as the oracle.** "Mirrors `SubscriptionAddOnFee.type`" - the reader has this file, not that one, and the two drift.
 - **It makes a claim about callers.** "Callers prefetch `x` to stay query-free" was false - the only caller didn't. Statements about code you don't control go stale the moment someone adds a caller.
 - **It restates a constant or tuple in prose** right above the definition.
 
@@ -209,7 +257,7 @@ A single sentence stays on one line, commas and all. Break only when a comment i
 
 ```
 # wrong - short sentence split on its comma
-# Usually the lease start date,
+# Usually the billing start date,
 # unless a setting moves it.
 
 # wrong - wrapped mid-phrase ("30-day / calendar flag")
@@ -218,7 +266,7 @@ A single sentence stays on one line, commas and all. Break only when a comment i
 
 # wrong - broke after an abbreviation's period ("e.g.")
 # settled charges (e.g.
-# deposits) skip the sync
+# refunds) skip the sync
 
 # right - short sentence, one line
 # Usually the start date, unless a setting moves it.
@@ -285,7 +333,8 @@ Vague names are the thing that gets corrected in review most. Get them right the
 
 - **Functions are verbs, spelled out.** Name a function for the work it does. No terse or abbreviated verbs - a `to*` prefix or an `*Ops`/`*Cfg` suffix says too little (`toOperation`, `toStagedHistoricalOps`, `toSettings`, `categoryEditOps` are all vague about source and result). Use `build<Noun>` / `<verb><Noun>`: `buildStagedHistoricalOperations`, `buildAddOperationsForDraft`, `buildSettingsBlock`. Keep ONE verb prefix across a file - don't mix `to*` and `build*`.
 - **Locals and params are domain names too.** Avoid generic `row`/`data`/`item`/`obj`/`result` when the thing has a name. **No single-letter lambda params** - `r`/`li`/`b`/`f`/`i`/`x` say nothing; name what they hold (`row`, `waiveFlag`, `quotedFee`). The only truly-generic pass is a `reduce` accumulator like `total`.
-- **Name a variable for what it holds, not the role it plays in one check.** Mirror the source property (`firstLeaseStartDate = quote.first_lease_start_date`, not `floor`); name a map for what it keys and holds (`initialAmountByChangelogId`, not `before`). Role/metaphor names (`floor`, `threshold`, `bound`) and adjective-as-noun names (`tooEarly`, `others`) hide the domain thing.
+- **Name a variable for what it holds, not the role it plays in one check.** Mirror the source property (`firstBillingDate = subscription.first_billing_date`, not `floor`); name a map for what it keys and holds (`initialAmountByChangelogId`, not `before`). Role/metaphor names (`floor`, `threshold`, `bound`) and adjective-as-noun names (`tooEarly`, `others`) hide the domain thing.
+- **Don't name for the data structure, and don't inherit a callee's parameter name.** `items_kwargs` leaked from `prepare_item_fees(items_kwargs=...)` into a new method whose reader doesn't care that the items are dicts - it takes `items`. `fees_held_by_item` for a set of `(item_id, fee_id)` tuples names the container; `fees_the_item_holds` names the thing.
 - **Reuse the codebase's existing word** - grep first, match the established local name for a type, don't coin a synonym or churn.
 - **No magic strings for a closed set.** A value from a fixed vocabulary (an action/kind discriminator, a status, a mode) gets ONE symbolic source and every use references a member, never the bare literal. Mechanics per language: Python `str` Enum + `Literal[Enum.MEMBER]`; TS `as const` object + `typeof OBJ.KEY`.
 
@@ -293,12 +342,14 @@ Vague names are the thing that gets corrected in review most. Get them right the
 
 - **One class per case beats a switch ladder repeated everywhere.** When the same fixed set of kinds gets branched on in more than one place - validate, execute, and permissions each doing `if kind == add … elif kind == edit …`, or a pile of parallel private methods (`_add_standard`, `_edit_historical`, `_remove_standard`, …) - that repeated parallel structure is the smell. Give each case its own small class that owns its own validate + execute; the caller loops and never branches on kind. A 700-line service with an isinstance ladder becomes a thin loop plus one readable file per case. Adding a case is a new file, not another arm in three switches.
 - **Make a shared guard unskippable.** When a base class runs a guard then hands off to subclasses, settle the entry method IN the base and have it call a hook the subclass fills - don't leave each subclass to remember `super().check()`. A forgotten `super()` silently drops the guard and no test catches it.
-- **A context object owns the shared lookups - don't staple state onto a domain model.** When several steps share cached lookups (the addable set, a resolved row), put them on a small context/request object passed to each step, not as attributes monkeypatched onto a model (`quote._addable = …`). The model stays clean and the cache has one owner.
+- **A context object owns the shared lookups - don't staple state onto a domain model.** When several steps share cached lookups (the addable set, a resolved row), put them on a small context/request object passed to each step, not as attributes monkeypatched onto a model (`invoice._addable = …`). The model stays clean and the cache has one owner.
 - **DRY the rule, not the mechanics.** A domain rule used by both validation and display (e.g. "is this fee removable") gets ONE definition so the two can't drift. Put an entity's predicate on the entity (a read-only model method), not a standalone module.
+- **Never predict what another method will do - check the result, or call its rule.** A helper that decides "skip this item, because `save()` will move the old row here anyway" has to re-derive every condition inside `save()`, and it missed two (locked line items, documents sent) on the first review. The reviewer's words: "we redefine all the requirements in that method, I can't even tell if those are correct". Two shapes that survive review: check the state that matters ("does this item already have this fee? then refuse" - an invariant the DB answers), or move the conditions out of the mutator into one named predicate that both the mutator and the helper call. The tell is a comment saying "the same rule as X applies here" - that sentence is the copy admitting it exists.
+- **Boring first.** Query the objects, loop, `any()`. Sets of id tuples, per-key memo dicts and `values_list` pairs are optimisations; write them only when a test or profiler asks. The reviewer pays for every one you add early.
 - **Don't trade duplication for indirection.** A dispatch table / registry of callables is NOT automatically cleaner than an explicit `if/elif` for a small, fixed set - prefer the explicit version when it reads plainly top-to-bottom. If you'd flag it as over-engineered in review, don't build it.
 - **Judge a constant by its call sites, not its definition.** A symbolic map whose value equals its key (`OP_ACTION = { ADD: 'ADD' }`) looks like dead indirection but earns its keep - it names the concept and gives every call site one edit point, so a wire-value change touches one line, not twenty. Don't delete it for scattered literals. Conversely, an export / `__all__` entry / type alias nothing outside the module imports IS dead - delete it.
 - **A contract written on both sides is the real duplication.** When an enum lives in the backend and is retyped in the frontend, that's the DRY concern - not the surface spelling. Changing casing or formatting doesn't fix it; a shared source (exported constants / codegen) does. Absent that, keep the two in sync deliberately and don't pretend a cosmetic tweak dedupes them.
-- **One caller is not a smell - when it stays on the entity.** A query or mutation method with a single caller is fine as a model or queryset method. It is not fine as a free function in another module: **if extracting it adds an import to the caller, inline it instead.** A `has_agent_added_unit_security_fee(quote)` parked in `quotes/utils`, called only by a `LeaseTransaction` property that already imported the model and the constant, should have stayed a four-line queryset expression in the property.
+- **One caller is not a smell - when it stays on the entity.** A query or mutation method with a single caller is fine as a model or queryset method. It is not fine as a free function in another module: **if extracting it adds an import to the caller, inline it instead.** A `has_admin_added_setup_fee(subscription)` parked in `subscriptions/utils`, called only by an `Invoice` property that already imported the model and the constant, should have stayed a four-line queryset expression in the property.
 - **No silent guards in a shared method.** If callers already validate the input, the shared method assumes a valid input - don't add a guard that swallows bad input (`if x is None: return None`). Keep any back-compat guard local to the one caller that needs it.
 - **Don't refactor legacy to reuse new code.** When new code (behind a flag) sits beside a legacy path that's deleted when the flag retires, keep legacy byte-for-byte - new↔legacy duplication is intentional and temporary.
 
@@ -311,6 +362,7 @@ Vague names are the thing that gets corrected in review most. Get them right the
 - **Field names as string parameters is the worst offender.** `move(fee_field="draft_charge", owner_field="draft_subscription")` and then `**{f"{fee_field}_id": value}` forces the reader to resolve strings against models in their head. Write it twice, concretely.
 - **The entry point is the table of contents.** Read `main()` (or the top-level function) start to finish and you should know what the code does; steps sit under it in call order.
 - **A linear 80-line function with early returns beats eight 10-line functions.** The reader follows one thread instead of chasing wrappers.
+- **The one extraction that is never over-decomposition: a named question.** A compound `if` over three or more pre-computed locals (`holds_active_fee or (updates_are_moved_here and this_fee_is_active and holds_an_older_version)`) is a predicate without a name. Give it one, on the entity it reads (`item.will_hold(fee)`), and the loop body becomes one check per branch with a plain comment - the shape a well-reviewed neighbour has.
 
 **Calibrate against a neighbour, not an ideal.** Before calling code done, count the functions and compare against a file already in the repo that does a similar job. Many more functions than the neighbour is the signal - go read that file and match its shape. A one-off data script that grew to 37 functions when every comparable script in the same folder has 2-10 is the case that produced this rule.
 
@@ -319,7 +371,7 @@ Vague names are the thing that gets corrected in review most. Get them right the
 A green test proves nothing until you know why it's green.
 
 - **Run every new test against the unfixed code and watch it fail.** Not just guards - every test you add for a change. Stash the fix, or paste the old line back, run the one test, see it red, restore. A test that has never been red is a test you are guessing about. Two tests shipped green in one session this way: neither was exercising the change.
-- **Green-for-the-wrong-reason has two usual causes, and both look identical to a real pass.** The assertion is looser than you meant - a substring matcher like `toHaveTextContent('/settings/plans/')` also passes on `/settings/plans/new/`, so anchor it (`/^…$/`) or compare exact text. Or the interaction silently did nothing - a simulated click that the handler ignores (a synthetic event missing a field the handler checks) leaves the modal open, so the assertion tests the starting state. When a test passes first try on a bug you just reproduced by hand, assume one of these until you have seen it fail.
+- **Green-for-the-wrong-reason has two usual causes, and both look identical to a real pass.** The assertion is looser than you meant - a substring matcher like `toHaveTextContent('/settings/plans/')` also passes on `/settings/plans/new/`, so anchor it (`/^…$/`) or compare exact text. Or the interaction silently did nothing - a simulated click that the handler ignores (a synthetic event missing a field the handler checks) leaves the modal open, so the assertion tests the starting state. Or the matcher cannot fail on that node - `toHaveText('')` on an `<input>` passes with any value, because an input's textContent is always empty; assert what the user sees (`toHaveValue('')`). When a test passes first try on a bug you just reproduced by hand, assume one of these until you have seen it fail.
 - **Assert the intermediate state, not only the outcome.** A step that quietly no-ops is invisible at the end of the test. `expect(modal).not.toBeInTheDocument()` after the click would have caught the dead click immediately.
 - **Every guard gets its negative case.** Assert both that the kept thing is kept and that the dropped thing is dropped. A test with only the positive assertion passes whether or not your filter runs.
 - **Fixtures must match production configuration on the fields the guard reads.** A factory default that differs from real config makes the test pass for the wrong reason - a quantity guard never fired in a test because the factory left `max_seats` unset while every real row has it at 1. Check the real value (see "Check the data before you design") and set it in the fixture.
