@@ -22,7 +22,7 @@ Or skip the wizard and smoke-test directly — type *"let's add a feature"*, `te
 
 | | inventory |
 |---|---|
-| **27 skills** | `brainstorm`, `plan`, `execute`, `debug`, `tdd`, `discipline-check`, `harvest`, `using-team-setup` (meta), `bootstrap-new-machine` (guided onboarding wizard), `team-doctor`, `team-curate`, `doc-feature`, `doc-capture`, `doc-adr`, `doc-audit`, `audit-memory`, `scratch` (mid-session notes), `recall` (search prior sessions), `glossary-check`, `update-docs`, `write-ticket`, `write-tech-plan`, `write-product-doc`, `write-pr-description`, `review-pr`, `write-e2e-test-plan`, `reply-to-qa` *(plus `SHARED.md` — shared content, not a skill)* |
+| **28 skills** | `brainstorm`, `plan`, `execute`, `debug`, `tdd`, `discipline-check`, `harvest`, `using-team-setup` (meta), `bootstrap-new-machine` (guided onboarding wizard), `team-doctor`, `team-curate`, `doc-feature`, `doc-capture`, `doc-adr`, `doc-audit`, `audit-memory`, `scratch` (mid-session notes), `recall` (search prior sessions), `glossary-check`, `update-docs`, `write-ticket`, `write-tech-plan`, `write-product-doc`, `write-pr-description`, `review-pr`, `pr-overview`, `write-e2e-test-plan`, `reply-to-qa` *(plus `SHARED.md` — shared content, not a skill)* |
 | **4 agents** | `architect` (read-only design), `explore` (read-only investigation), `planner` (write plans, dispatched via `context: fork` from `plan` skill), `team-reviewer` (discipline-check verdict) |
 | **7 handlers across 4 hook events** | `SessionStart` → `session-start.sh` · `UserPromptSubmit` → `user-prompt-submit.sh` · `PreToolUse:Bash` → `scan-destructive.sh` · `PostToolUse:Write\|Edit\|Bash` → `wrap-comments.sh` + `review-required.sh` + `capture-nudge.sh` + `code-style-reminder.sh` |
 | **4 templates** | `CLAUDE.md.global.template`, `CLAUDE.md.project.template`, `glossary.md.template`, `settings.json.template` |
@@ -155,7 +155,7 @@ Full design rationale lives in the parent workshop project (the `claude-learning
 
 ## Status
 
-Stable. 27 skills + 4 agents + 7 hook handlers production-tested in the user's daily workflow. Plan revisions and case study in the parent `claude-learnings` repo.
+Stable. 28 skills + 4 agents + 7 hook handlers production-tested in the user's daily workflow. Plan revisions and case study in the parent `claude-learnings` repo.
 
 ## License
 

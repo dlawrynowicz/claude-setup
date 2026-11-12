@@ -10,11 +10,33 @@
 # phrasings; that level doesn't drift). This file is the authoritative source
 # for *syntactic* trigger patterns.
 
+# match_pr_overview: outputs "skill\tkind" when the prompt asks to explain a PR.
+# Skips prompts that want a reply, a ticket or a PR description instead.
+match_pr_overview() {
+  local prompt_lower="$1"
+  case "$prompt_lower" in
+    "pr "*|*" pr "*|*" pr"|*" pr,"*|*" pr."*|*" pr?"*|*" prs"*|*"/pull/"*|*"pull request"*) ;;
+    *) return 1 ;;
+  esac
+  case "$prompt_lower" in
+    *"reply to"*|*"draft a reply"*|*"ticket"*|*"pr description"*) return 1 ;;
+  esac
+  case "$prompt_lower" in
+    *"overview"*|*"walkthrough"*|*"walk me through"*|*"explainer"*|*"explain this pr"*|*"explain the pr"*|*"explain these prs"*|*"explain pr "*|*"explain"*"/pull/"*) ;;
+    *) return 1 ;;
+  esac
+  case "${prompt_lower//reviewer/}" in
+    *"review"*) printf '%s\t%s\n' "pr-overview" "PR overview and review: overview first, then review-pr" ;;
+    *) printf '%s\t%s\n' "pr-overview" "explaining a PR, not judging it" ;;
+  esac
+}
+
 # match_skill: takes lowercased prompt, outputs "skill\tkind" if match, empty
 # otherwise. Order matters — most specific first; debug before brainstorm
 # (rigid skills outrank flexible ones to avoid mis-fires).
 match_skill() {
   local prompt_lower="$1"
+  match_pr_overview "$prompt_lower" && return 0
   case "$prompt_lower" in
     *"reply to"*|*"replies"*|*"draft a reply"*|*"respond to the review"*|*"respond to qa"*|*"answer the reviewer"*)
       printf '%s\t%s\n' "reply-to-qa" "reply to a person"
@@ -34,6 +56,11 @@ match_skill() {
       printf '%s\t%s\n' "review-pr" "reviewing someone's PR"
       return 0
       ;;
+    # Before the feedback reply, whose "feedback on" would swallow "fix the feedback on".
+    *"start on"*"fix"*|*"make the fixes"*|*"do the fixes"*|*"fix the feedback"*|*"fix the review"*|*"address the feedback"*|*"address the review"*|*"apply the feedback"*)
+      printf '%s\t%s\n' "tdd" "fixing code from review feedback: test first, and load the project's clean-code skill too"
+      return 0
+      ;;
     *"pr feedback"*|*"review feedback"*|*"more feedback"*|*"feedback for"*|*"feedback on"*|*"review comments"*)
       printf '%s\t%s\n' "reply-to-qa" "PR feedback: verify each comment, fix, reply"
       return 0
@@ -43,7 +70,8 @@ match_skill() {
       printf '%s\t%s\n' "discipline-check" "review"
       return 0
       ;;
-    *"fix the "*|*"fix this"*|*"fix "[a-z]*-[0-9]*|*"fix a bug"*|*"bug"*|*"failure"*|*"broken"*|*"not working"*|*"error"*|*"crash"*|*"failing"*|*" fails"*|*" fail "*)
+    # Not bare "error", "not working" or "fix the": they show up in plain conversation ("error budget", "fix the triggers").
+    *"fix "[a-z]*-[0-9]*|*"fix a bug"*|*"fix the bug"*|*"bug"*|*"failure"*|*"broken"*|*"crash"*|*"failing"*|*" fails"*|*" fail "*|*"exception"*|*"traceback"*|*"stack trace"*)
       printf '%s\t%s\n' "debug" "bug/failure"
       return 0
       ;;

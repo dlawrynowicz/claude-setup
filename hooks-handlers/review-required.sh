@@ -5,6 +5,9 @@
 # content. Per ADR 0002 (layered enforcement, HARD level): substantial code changes need
 # review before continuing.
 #
+# Counts only code files (.py, .ts, .tsx, .js, .jsx), and skips edits made while the file's repo is
+# resolving a merge. A hook that fires on docs and merge resolutions gets ignored when it matters.
+#
 # Counts Bash writes too (heredocs, tee, in-place sed). Claude edits through Bash as often as
 # through Write/Edit, and those edits used to pass the threshold unseen.
 #
@@ -30,11 +33,22 @@ if command -v jq >/dev/null 2>&1; then
   content=$(echo "$input" | jq -r '.tool_input.content // .tool_input.new_string // empty')
   file_path=$(echo "$input" | jq -r '.tool_input.file_path // "(unknown)"')
   command_text=$(echo "$input" | jq -r '.tool_input.command // empty')
+  session_cwd=$(echo "$input" | jq -r '.cwd // empty')
 else
   content=$(echo "$input" | grep -oE '"(content|new_string)":"[^"]*"' | head -1 | cut -d'"' -f4)
   file_path=$(echo "$input" | grep -oE '"file_path":"[^"]+"' | head -1 | cut -d'"' -f4)
   file_path=${file_path:-"(unknown)"}
   command_text=$(echo "$input" | grep -oE '"command":"[^"]*"' | head -1 | cut -d'"' -f4)
+  session_cwd=$(echo "$input" | grep -oE '"cwd":"[^"]+"' | head -1 | cut -d'"' -f4)
+fi
+session_cwd=${session_cwd:-$PWD}
+
+# Only code needs the review: docs, examples and data files don't.
+if [ "$tool" != "Bash" ]; then
+  case "$file_path" in
+    *.py|*.ts|*.tsx|*.js|*.jsx) ;;
+    *) exit 0 ;;
+  esac
 fi
 
 # A Bash write carries its payload in the command itself, so the command is what gets counted.
@@ -61,6 +75,15 @@ if [ "$tool" = "Bash" ]; then
   fi
   [ -z "$file_path" ] && exit 0
 fi
+
+# Resolving a merge rewrites lines both branches already had reviewed.
+case "$file_path" in
+  /*) file_dir=$(dirname "$file_path") ;;
+  *) file_dir=$(dirname "$session_cwd/$file_path") ;;
+esac
+[ -d "$file_dir" ] || file_dir=$session_cwd
+git_dir=$(git -C "$file_dir" rev-parse --absolute-git-dir 2>/dev/null || true)
+[ -n "$git_dir" ] && [ -f "$git_dir/MERGE_HEAD" ] && exit 0
 
 line_count=$(printf '%s' "$content" | awk 'END{print NR}')
 

@@ -1,7 +1,7 @@
 ---
 name: review-pr
 description: MUST use when asked to review someone else's PR or pull request, or handed a GitHub PR URL to review - reviews the PR against its ticket, walks the edge cases, and writes review.md ready to paste as one PR comment. Read-only, phased. For checking our own uncommitted changes use discipline-check instead.
-argument-hint: <TICKET e.g. ABC-123> [PR_URL] [more PR URLs]
+argument-hint: <PR_URL or TICKET e.g. ABC-123> [more PR URLs]
 ---
 
 # review-pr
@@ -10,15 +10,15 @@ Review a teammate's PR against the ticket it implements. The ticket says what th
 
 ## Inputs
 
-- `$0` - ticket key (`ABC-123`). The Jira host comes from the project's `CLAUDE.md` or the ticket link; never guess it.
-- `$1` and later - PR URLs. More than one when the change spans repos (backend + frontend).
-- Missing ticket key: ask. Missing PR URL: `gh pr list --search "$0" --state open`, then confirm the PR with the user before going on.
+- `$ARGUMENTS` - PR URLs, a ticket key (`ABC-123`), or both, in any order. More than one PR when the change spans repos (backend + frontend).
+- No ticket key: read it from the PR description (SHARED.md "Finding a PR's ticket"). The work folder is named after that key.
+- No PR URL: `gh pr list --search "<ticket>" --state open`, then confirm the PR with the user before going on.
 
 ## Required preparation
 
 1. Read [`../SHARED.md`](../SHARED.md) - voice, "Review feedback is a claim", code conventions, "Prod data helpers".
 2. Read the repo's `CLAUDE.md` - repo map, lint and test commands, local gotchas.
-3. Get the ticket: through a Jira MCP when one is connected, else ask the user to paste the description, acceptance criteria and comments. Never review against a guessed ticket.
+3. Get the ticket the PR description links: through a Jira MCP when one is connected, else ask the user to paste the description, acceptance criteria and comments. Never review against a guessed ticket.
 
 ## Rules
 
@@ -26,13 +26,14 @@ Review a teammate's PR against the ticket it implements. The ticket says what th
 - **Phase by phase.** Stop at the end of each phase and wait for the user's go.
 - **Ticket wins.** Where the PR and the ticket disagree, that difference is a finding.
 - **Mark every claim** verified (`path/file.py:L42`, a command's output, or data) or assumed.
-- Work files go in `.planning/reviews/$0/` (gitignored): `notes.md` for working notes, `helpers.py` for prod reads, `review.md` for GitHub.
-- A PR in another repo (a frontend, a gateway): find its checkout (SHARED.md "Finding other repos") and check out the PR branch there. Uncommitted local changes in that repo - ask first, never stash or discard them.
+- Work files go in `.planning/reviews/<ticket>/` (gitignored): `notes.md` for working notes, `helpers.py` for prod reads, `review.md` for GitHub.
+- Never switch a branch to read a PR (SHARED.md "Reading a PR without touching the checkout"). A PR in another repo (a frontend, a gateway): find its checkout (SHARED.md "Finding other repos") and read it the same way.
 
 ## Phase 1 - Understand
 
 - Read the PR description and existing comments: `gh pr view <url> --comments`, `gh pr diff <url>`.
 - Fetch, then diff the branch against its base, in every repo the PR touches.
+- `overview.html` or overview notes in the work folder (from `pr-overview`): use them as a map of the PR. Every finding still comes from the code.
 - Write 3-5 lines in `notes.md`: what the ticket asks, what the PR changed, and why.
 - List the gaps: anything missing, extra, or different from the ticket. Ticket vague or in conflict with the PR - ask before reviewing.
 
@@ -100,6 +101,7 @@ GitHub markdown, ready to paste as one PR comment:
 ## Don't
 
 - Don't post anything. The user pastes `review.md`.
+- Don't write an explainer here. Someone who wants to understand the PR rather than judge it needs `pr-overview`.
 - Don't review against the PR description when the ticket is available - the description is the author's reading of the ticket.
 - Don't block on migrations behind master or style the linters already enforce.
 - Don't run anything against prod. Helpers are for the user to run.

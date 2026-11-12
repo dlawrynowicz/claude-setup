@@ -21,6 +21,14 @@ Skills never hardcode where a repo lives - every machine lays them out different
 
 Say which path you used. A path the user typed in: offer to save it to the repo's `CLAUDE.local.md` (gitignored, per machine) or memory - Claude writes it, so it works where a plugin's settings UI has no field for paths. We ask once per machine.
 
+### Reading a PR without touching the checkout
+
+Another session may be using the working tree, so reading a PR never switches its branch. `git fetch origin <branch>`, then `git diff <base>...<head>` and `git show "${REF}:path"` (the quotes matter in zsh). To run its tests, use `git worktree add` or ask.
+
+### Finding a PR's ticket
+
+The PR description carries the ticket link (the PR template has a ticket section). `gh pr view <url> --json title,body`, then take the first ticket URL in the body; a bare key (`ABC-123`) in the title or branch name is the fallback. The URL also gives the tracker host. Ask only when none of them has a ticket, and never review or explain against a guessed one.
+
 ## Tone
 
 Write like you're explaining to a teammate who just joined. A senior engineer reviews everything we hand over and shouldn't be able to tell an AI wrote it.

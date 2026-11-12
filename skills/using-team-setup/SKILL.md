@@ -55,6 +55,7 @@ Match user intent to skill:
 | Spec/design exists, need an implementation plan | `team-setup:plan` |
 | Plan exists, need to execute | `team-setup:execute` |
 | Implementing any feature or bugfix (TDD cycle) | `team-setup:tdd` |
+| Fixing code from review feedback | `team-setup:tdd`, plus the project's own clean-code skill when it has one |
 | Bug, test failure, unexpected behavior, debugging | `team-setup:debug` |
 | Reviewing code against TDD/DRY/SOLID/security | `team-setup:discipline-check` skill (which dispatches the `team-reviewer` agent) |
 | Turning a review finding or correction into a lasting rule | `team-setup:harvest` |
@@ -73,6 +74,7 @@ Match user intent to skill:
 | Writing product requirements | `team-setup:write-product-doc` |
 | Writing a PR description | `team-setup:write-pr-description` |
 | Reviewing someone else's PR against its ticket | `team-setup:review-pr` |
+| Explaining what one or more PRs built, for people new to the area | `team-setup:pr-overview` |
 | Writing an E2E test plan | `team-setup:write-e2e-test-plan`, or a stack-specific plan skill from another installed plugin |
 | Replying to QA | `team-setup:reply-to-qa` |
 | Updating local docs | `team-setup:update-docs` |
@@ -108,6 +110,8 @@ A skill from another installed plugin built for this exact stack (e.g. a Playwri
 
 - "Let's build X" → `brainstorm` first, then `plan`, then `execute`.
 - "Fix this bug" → `debug` first, then `tdd`-driven fix, then `discipline-check`.
+- "Overview and review this PR" → `pr-overview` first, then `review-pr` on the same work folder.
+- "Fix the review feedback" → check each comment against the code, `tdd` for the ones that hold (with the project's clean-code skill), then `discipline-check`, then `reply-to-qa`.
 - "Add feature Y to project" → `brainstorm` first (don't jump to implementation).
 
 ## Skill types
