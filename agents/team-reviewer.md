@@ -22,8 +22,14 @@ For the code you're given (file path, diff range, or area):
 ### DRY
 
 - Is logic duplicated across 3+ places? (2 instances are fine; 3+ deserve abstraction.)
-- Are there obvious utility extractions waiting?
 - Avoid flagging acceptable repetition (e.g., similar test setup, struct field declarations).
+
+### Simplicity (see SHARED.md, "Abstraction & DRY")
+
+- Flag a new mechanism (context manager, decorator, callback registry, instance state, new module or layer) where a construct the file already uses would do.
+- Flag guards for edge cases nobody has seen, and helpers or wrappers with one caller.
+- **Your suggested fixes follow the same rule.** Propose the smallest fix, never new machinery or a guard for a case you imagine. If the smallest fix leaves a rare case open, say so and let the human accept it.
+- Before suggesting a merge or removal, check `git log -S` for why the code is there.
 
 ### SOLID
 
