@@ -15,6 +15,12 @@
 match_pr_overview() {
   local prompt_lower="$1"
   case "$prompt_lower" in
+    *"overview page"*|*"explainer page"*|*"onboarding doc"*|*"onboarding page"*|*"write an overview"*|*"write up an overview"*)
+      printf '%s\t%s\n' "pr-overview" "explaining a subject for people new to it"
+      return 0
+      ;;
+  esac
+  case "$prompt_lower" in
     "pr "*|*" pr "*|*" pr"|*" pr,"*|*" pr."*|*" pr?"*|*" prs"*|*"/pull/"*|*"pull request"*) ;;
     *) return 1 ;;
   esac

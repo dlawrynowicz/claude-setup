@@ -74,7 +74,7 @@ Match user intent to skill:
 | Writing product requirements | `team-setup:write-product-doc` |
 | Writing a PR description | `team-setup:write-pr-description` |
 | Reviewing someone else's PR against its ticket | `team-setup:review-pr` |
-| Explaining what one or more PRs built, for people new to the area | `team-setup:pr-overview` |
+| Explaining PRs, a feature area, an epic or an investigation, for people new to the area | `team-setup:pr-overview` |
 | Writing an E2E test plan | `team-setup:write-e2e-test-plan`, or a stack-specific plan skill from another installed plugin |
 | Replying to QA | `team-setup:reply-to-qa` |
 | Updating local docs | `team-setup:update-docs` |

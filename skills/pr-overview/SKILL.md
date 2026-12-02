@@ -1,16 +1,22 @@
 ---
 name: pr-overview
-description: MUST use when asked for an overview, explainer, walkthrough or onboarding write-up of one or more PRs (a single PR, a release PR or a stack), or "what's been done so far" on them, or a doc to hand to reviewers or new teammates. Builds a diagram-rich HTML page that explains what was built, how it works and what's left, for an engineer new to the area. Explains and doesn't judge - a verdict on the PR is review-pr.
+description: MUST use when asked for an overview, explainer, walkthrough or onboarding write-up of anything - one or more PRs (a single PR, a release PR or a stack), a feature area or subsystem, an epic, or an investigation or report - or "what's been done so far", or a doc to hand to reviewers or new teammates. Builds a diagram-rich HTML page that explains what exists, how it works and what's left, for an engineer new to the area. Explains and doesn't judge - a verdict on a PR is review-pr.
 ---
 
 # pr-overview
 
-Turn one or more PRs into one self-contained HTML page. After reading it, a newcomer knows the domain words, what existed before and what the PRs add, how each new mechanism works, what runs today and what's next, and where the gaps are.
+Turn a subject into one self-contained HTML page. After reading it, a newcomer knows the domain words, what existed before and what the subject adds or found, how each mechanism works, what runs today and what's next, and where the gaps are.
 
 ## Inputs
 
-- PR URLs, and sometimes an audience or a focus. No audience given: engineers new to this area of the codebase.
-- Ask only when there's no PR to work from.
+| Subject | Given as | Sources |
+|---|---|---|
+| PRs | PR URLs | the PRs, their children, the base branch (Phase 1 below) |
+| Feature area or subsystem | paths, a module, a ticket or epic | the code on `origin/master`, its tests, `git log` for how it got here, the tickets |
+| Investigation or report | a question, data, findings from this session | the data and how it was read, the code that explains it, what was checked and what wasn't |
+
+- Sometimes an audience or a focus. No audience given: engineers new to this area of the codebase.
+- Ask only when there's nothing to work from.
 
 ## Required preparation
 
@@ -27,14 +33,14 @@ Turn one or more PRs into one self-contained HTML page. After reading it, a newc
 | Output | `overview.html`, published | `review.md`, pasted by the user |
 | Gaps | listed with their location, no verdict | findings with a verdict |
 
-- Both use `.planning/reviews/<ticket>/` (no ticket: `pr-<number>`) and share `notes.md`. Keep the overview's notes under an `## Overview` heading.
+- For PRs, both use `.planning/reviews/<ticket>/` (no ticket: `pr-<number>`) and share `notes.md`. Keep the overview's notes under an `## Overview` heading.
 - `review.md` already there: put its open points in the gaps table, and check each against the current head first.
 - Asked for both: overview first, then `review-pr` on the same folder. Pass gaps along as things to check, not as findings.
 - Don't post to GitHub or Jira, and don't write a verdict on the page.
 
 ## Phase 1 - Research
 
-The code is the source of truth. PR text and READMEs are context.
+The code is the source of truth. PR text, tickets and READMEs are context. The bullets below are for PRs; for another subject, take the same steps from its sources in the Inputs table: what it is, what came before, the code, the findings.
 
 - **The PRs:** title, body, base and head, stats, commits, and the ticket from the description (SHARED.md "Finding a PR's ticket").
 - **Related PRs:** every child PR of a release PR (its body, and `Merge pull request #N` commits). Their "how tested" sections are the best source of examples. Open PRs targeting the branch are follow-ups - keep them apart from merged work.
@@ -47,10 +53,10 @@ The code is the source of truth. PR text and READMEs are context.
 
 Skip sections that don't apply, and split big ones.
 
-1. **At a glance:** repo and PR type, title, what the change is for, branch and base, diff size, tickets, an "as of" date. 3-4 status cards: merged, works end to end, not live, next. The flags that gate it.
+1. **At a glance:** what the subject is and what it's for, where it lives (repo, branch, paths, data source), tickets, an "as of" date. 3-4 status cards: merged, works end to end, not live, next. The flags that gate it.
 2. **Primer:** glossary of domain objects with file paths, and how any vendor shapes the design.
 3. **Already on the base branch:** existing architecture in a few bullets with file paths.
-4. **The PRs:** one card each - link, ticket, state, one or two sentences. Open PRs look visibly different.
+4. **The work:** one card per PR, ticket or finding - link, state, one or two sentences. Open or unverified items look visibly different.
 5. **System map:** an SVG of how the new pieces plug into the existing flow.
 6. **One section per logical part:** the problem, key models and contracts with short excerpts, behavior step by step, decisions and why, edge cases and failures, tables for mappings and defaults. A real payload in `<details>`, and a shell snippet when the PRs' manual tests show one.
 7. **What runs today:** each path as live, tests only, stub or not built, plus how to roll back.
@@ -74,6 +80,6 @@ Diagrams: 3-6 for a multi-PR release, each showing a mechanism prose would make 
 
 ## Phase 3 - Publish and report
 
-- Save as `.planning/reviews/<ticket>/overview.html`, with a 2-4 word `<title>` naming the feature. Publish with the Artifact tool, and keep the URL in `notes.md`.
+- Save PR overviews as `.planning/reviews/<ticket>/overview.html`, others as `.planning/overviews/<topic>/overview.html`, with a 2-4 word `<title>` naming the subject. Publish with the Artifact tool, and keep the URL in `notes.md`.
 - Reply with the link, what the page covers, the top findings, and that it's private until shared.
-- More PRs merged later: redo Phase 1 for them and publish to the same URL.
+- More PRs merged or new data later: redo Phase 1 for them and publish to the same URL.
