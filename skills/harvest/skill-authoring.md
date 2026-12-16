@@ -4,7 +4,7 @@ Every new skill (vendored or original) must:
 
 1. **Reference our docs** - `CLAUDE.md`, `docs/glossary.md`, relevant ADRs ([0001](../../../docs/decisions/0001-build-before-install.md) build-before-install, [0002](../../../docs/decisions/0002-layered-enforcement.md) layered enforcement, [0003](../../../docs/decisions/0003-feature-grouped-docs.md) feature-grouped docs, [0004](../../../docs/decisions/0004-vendor-for-learning-build-for-owning.md) vendor for learning).
 2. **Follow our voice** - terse, "we" voice, matrix format, no formal phrasing.
-3. **Understand the ecosystem** - know what hooks fire (`capture-nudge` on Write/Edit ≥10 lines, `review-required` on Write/Edit ≥50 lines, `session-start` doc-audit), what companion skills exist (chain into them), what agents are available (`team-setup:architect`, `explore`, plus generics).
+3. **Understand the ecosystem** - know what hooks fire (`capture-nudge` on Write/Edit ≥10 lines, `review-required` on Write/Edit ≥50 lines, `session-start` check for docs naming deleted files), what companion skills exist (chain into them), what agents are available (`team-setup:architect`, `explore`, plus generics).
 4. **Integrate, don't relabel** - a new skill that doesn't fit our ecosystem is a missed opportunity. The point of a custom skill is *team integration*, not relabeling existing patterns.
 5. **The description is the only trigger.** Say what the skill does and exactly when to use it, in the words the user types. Say when not to use it if another skill is close. Skip "MUST" and "CRITICAL": on every skill, they stop telling Claude anything.
 

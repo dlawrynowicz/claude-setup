@@ -2,7 +2,7 @@
 # session-start.sh — SessionStart hook
 #
 # Reports two setup problems, and says nothing when there are none:
-#   1. Docs nobody has touched for STALE_DAYS (default 90).
+#   1. Docs in docs/*.md that name a file the repo no longer has.
 #   2. A forked SHARED*.md in ~/.claude/skills, which silently splits the rule set in two.
 #
 # Reads stdin JSON (SessionStart event with cwd); writes hookSpecificOutput JSON.
@@ -17,28 +17,21 @@ else
   cwd=$(echo "$input" | grep -oE '"cwd":"[^"]+"' | head -1 | cut -d'"' -f4)
 fi
 
-# 1. Stale docs. A failure here doesn't stop the next check.
-audit_msg=""
+# 1. Docs naming deleted files. A failure here doesn't stop the next check.
+# Only docs/*.md: feature folders and handoffs are work records, so they name old and planned files.
+docs_msg=""
 {
-  if [ -n "$cwd" ] && [ -d "$cwd/docs" ]; then
-    stale_threshold=${STALE_DAYS:-90}
-    now=$(date +%s)
-    stale_count=0
-
-    while IFS= read -r f; do
-      if mtime=$(stat -f %m "$f" 2>/dev/null) || mtime=$(stat -c %Y "$f" 2>/dev/null); then
-        age_days=$(( (now - mtime) / 86400 ))
-        if [ "$age_days" -gt "$stale_threshold" ]; then
-          stale_count=$((stale_count + 1))
-        fi
-      fi
-    done < <(find "$cwd/docs" -type f -name "*.md" 2>/dev/null || true)
-
-    if [ "$stale_count" -gt 0 ]; then
-      audit_msg="doc-audit found $stale_count stale doc(s) (>$stale_threshold days untouched). Run team-setup:doc-audit for the full drift report."
-    fi
-  fi
-} || audit_msg=""
+  for doc in "$cwd"/docs/*.md; do
+    [ -n "$cwd" ] && [ -f "$doc" ] || continue
+    missing=""
+    while IFS= read -r path; do
+      # A first folder this repo doesn't have means the path is in another repo.
+      if [ -d "$cwd/${path%%/*}" ] && [ ! -e "$cwd/$path" ]; then missing="${missing:+$missing, }$path"; fi
+    done < <(grep -oE '`[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+\.[a-z]{2,4}(:[0-9-]+)?`' "$doc" | tr -d '`' | sed 's/:.*//' | sort -u)
+    if [ -n "$missing" ]; then docs_msg="${docs_msg:+$docs_msg; }docs/${doc##*/} ($missing)"; fi
+  done
+  if [ -n "$docs_msg" ]; then docs_msg="These docs name files that no longer exist, so check them against the code before relying on them: $docs_msg."; fi
+} || docs_msg=""
 
 # 2. Shared rules fork.
 fork_msg=""
@@ -53,7 +46,7 @@ fork_msg=""
   fi
 } || fork_msg=""
 
-msg="${audit_msg}${audit_msg:+${fork_msg:+ }}${fork_msg}"
+msg="${docs_msg}${docs_msg:+${fork_msg:+ }}${fork_msg}"
 [ -z "$msg" ] && exit 0
 
 if command -v jq >/dev/null 2>&1; then

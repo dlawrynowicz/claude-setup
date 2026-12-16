@@ -1,6 +1,6 @@
 ---
 name: doc-audit
-description: Audit `docs/` for drift. Reports stale files (>90 days untouched), broken cross-references, missing ADR numbers, features with code activity but no doc activity. Branch-aware - distinguishes current branch view from main. Read-only; suggests fixes but never writes.
+description: Audit `docs/` for drift. Reports docs that name deleted code files, stale files (>90 days untouched), broken cross-references, missing ADR numbers, features with code activity but no doc activity. Branch-aware - distinguishes current branch view from main. Read-only; suggests fixes but never writes.
 disable-model-invocation: true
 ---
 
@@ -19,6 +19,7 @@ Read-only audit of `docs/`. Reports drift; never writes files.
 
 | signal | what to report |
 |---|---|
+| Backticked code path that doesn't exist in this repo | `dead path: <path> names <missing-path>` - the facts around it are likely wrong too |
 | File untouched >90 days | `stale: <path> (last modified <date>) - verify still current` |
 | Cross-reference to non-existent file | `broken ref: <path> references <missing-path>` |
 | ADR number gap (e.g. 0001, 0002, 0004 - missing 0003) | `ADR gap: missing 0003 in <location>` |
@@ -30,6 +31,9 @@ Read-only audit of `docs/`. Reports drift; never writes files.
 
 ```
 DOC AUDIT - branch: <current-branch>
+
+Dead paths:
+  - docs/billing.md names app/billing/invoice_utils.py
 
 Stale (>90 days):
   - docs/transactions.md (last modified 2026-02-15)
