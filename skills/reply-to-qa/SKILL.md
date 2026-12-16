@@ -10,7 +10,7 @@ A reply that answers in the first sentence.
 
 ## Before you start
 
-- Read [SHARED.md](../SHARED.md) - "Answering a person", "Handing text over". PR feedback: also [SHARED-review.md](../SHARED-review.md).
+- PR feedback: read [SHARED-review.md](../SHARED-review.md) first. Try the suggested change and run the test before agreeing or arguing.
 - Work out whether it's a bug, expected behavior, or a decision someone has to make. PR feedback: check each comment against the code before agreeing.
 
 ## Writing it
@@ -21,6 +21,9 @@ A reply that answers in the first sentence.
 - A root-cause comment: one short paragraph on what went wrong, one on what we did.
 - A behavior matrix only when they need it to check the answer.
 - Don't retell how we found it or restate their comment. No apologizing for correct behavior.
+- Plain words we'd say at their desk: "we", short sentences, the project's glossary terms, hyphens and no em-dashes. No AI attribution.
+- Headings don't buy more sentences. If it needs more than three, ask for the decision instead.
+- Markdown, never Jira wiki markup. Slack: `*bold*` and bullets, no tables. Full URLs, and every ticket id is a link.
 
 ## Done when
 

@@ -10,7 +10,6 @@ Tickets a developer gets in one read: why, what to do, how we know it's done.
 
 ## Before you start
 
-- Read [SHARED.md](../SHARED.md) - voice, "Handing text over", "Given/When/Then".
 - Read [examples/good-tickets.md](examples/good-tickets.md).
 - From a product doc or tech plan: check the code for what it leaves out (models, scoping fields, existing patterns).
 
@@ -27,7 +26,23 @@ Tickets a developer gets in one read: why, what to do, how we know it's done.
 - Leave the how to the developer; technical details only where they'd otherwise guess wrong.
 - An example in the description is a short list of exact steps, not a paragraph.
 - `(Bonus)` marks nice-to-have cleanup.
-- Acceptance tests in Given/When/Then, as many as the behavior needs, `---` above the "Acceptance tests" heading. Tests live in the ticket - no separate "write tests" ticket.
+- Plain words we'd say to a teammate: "we", short sentences, the project's glossary terms, hyphens and no em-dashes. No AI attribution.
+- Markdown, never Jira wiki markup. Full URLs, and every ticket id is a link.
+- Acceptance tests in Given/When/Then, as many as the behavior needs, `---` above the "Acceptance tests" heading. Tests live in the ticket - no separate "write tests" ticket. The format:
+
+```markdown
+#### Test 1: Allow an account-wide fee alongside a region-specific fee
+
+**Given** an account with one active account-wide onboarding fee "Onboarding - All"
+
+**When** an admin creates a second onboarding fee "Onboarding - EU" scoped to region "EU"
+
+**Then** the second fee is saved (because one is account-wide, the other is region-specific)
+
+---
+```
+
+  A specific title, real names and amounts, the reason in parentheses after **Then**, and triggers from the user's side, never code paths.
 
 ## Grouping and size
 
