@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # review-required.sh — PostToolUse hook (HARD enforcement)
 #
-# Blocks the next Claude turn if a single write produced >= REVIEW_THRESHOLD lines of new
-# content. Per ADR 0002 (layered enforcement, HARD level): substantial code changes need
-# review before continuing.
+# Tells Claude a review is due when a single write adds >= REVIEW_THRESHOLD lines of code.
 #
-# Counts only code files (.py, .ts, .tsx, .js, .jsx), and skips edits made while the file's repo is
-# resolving a merge. A hook that fires on docs and merge resolutions gets ignored when it matters.
+# Counts only code files (.py, .ts, .tsx, .js, .jsx) that belong to a repo. Skips:
+# - scratch files outside any repo
+# - helper scripts under docs/ and .planning/
+# - edits made while the repo is resolving a merge
 #
 # Counts Bash writes too (heredocs, tee, in-place sed). Claude edits through Bash as often as
 # through Write/Edit, and those edits used to pass the threshold unseen.
 #
 # Configurable via $REVIEW_THRESHOLD (default 50). Set to 0 to disable.
-# Emits decision:block with a recommendation to run /team-setup:discipline-check.
+# Emits decision:block asking for a review-pr run in a fresh subagent.
 # Reads stdin JSON (PostToolUse event); writes JSON directive on stdout if blocking.
 
 set -euo pipefail
@@ -43,14 +43,42 @@ else
 fi
 session_cwd=${session_cwd:-$PWD}
 
-# Only code needs the review: docs, examples and data files don't.
-if [ "$tool" != "Bash" ]; then
-  case "$file_path" in
-    *.py|*.ts|*.tsx|*.js|*.jsx) ;;
-    *) exit 0 ;;
-  esac
-fi
+# Where a relative path in a Bash command starts: the session folder, moved by each cd before the write.
+write_dir() {
+  local before="${command_text%%"$1"*}" dir="$session_cwd" step
+  while IFS= read -r step; do
+    step=$(printf '%s' "$step" | sed -E "s/^[;&|(]?[[:space:]]*cd[[:space:]]+//; s/^[\"']//; s/[\"']$//")
+    case "$step" in
+      "~"*) dir="$HOME${step#\~}" ;;
+      /*) dir=$step ;;
+      *) dir="$dir/$step" ;;
+    esac
+  done < <(printf '%s\n' "$before" \
+    | grep -oE "(^|[;&|(])[[:space:]]*cd[[:space:]]+(\"[^\"]+\"|'[^']+'|[^\"';&|()[:space:]]+)" || true)
+  printf '%s' "$dir"
+}
 
+# True for a code file in a repo, outside docs/ and .planning/, when no merge is being resolved.
+needs_review() {
+  local path="$1" dir git_dir
+  case "$path" in
+    *.py|*.ts|*.tsx|*.js|*.jsx) ;;
+    *) return 1 ;;
+  esac
+  case "$path" in
+    /*) ;;
+    *) path="$(write_dir "$path")/$path" ;;
+  esac
+  dir=$(dirname "$path")
+  [ -d "$dir" ] || dir=$session_cwd
+  git_dir=$(git -C "$dir" rev-parse --absolute-git-dir 2>/dev/null) || return 1
+  case "$(git -C "$dir" rev-parse --show-prefix)" in
+    docs/*|.planning/*) return 1 ;;
+  esac
+  [ ! -f "$git_dir/MERGE_HEAD" ]
+}
+
+targets=$file_path
 # A Bash write carries its payload in the command itself, so the command is what gets counted.
 if [ "$tool" = "Bash" ]; then
   case "$command_text" in
@@ -64,26 +92,19 @@ if [ "$tool" = "Bash" ]; then
   targets=$(printf '%s' "$command_text" \
     | grep -oE "(^|[^=<>-])(>>?|tee( -a)?)[[:space:]]*[A-Za-z0-9_./-]+" \
     | sed -E 's/^.?(>>?|tee( -a)?)[[:space:]]*//' || true)
-  if [ -n "$targets" ]; then
-    file_path=$(printf '%s\n' "$targets" | grep -E "\.(py|ts|tsx|js|jsx)$" | head -1 || true)
-  else
+  if [ -z "$targets" ]; then
     # No redirect: the target is the path handed to sed -i, open() or Path().
-    file_path=$(printf '%s' "$command_text" \
+    targets=$(printf '%s' "$command_text" \
       | grep -oE "(sed -i[^|;&]*[[:space:]]|(open|Path)\(['\"])[A-Za-z0-9_./-]+\.(py|ts|tsx|js|jsx)" \
-      | grep -oE "[A-Za-z0-9_./-]+\.(py|ts|tsx|js|jsx)$" \
-      | head -1 || true)
+      | grep -oE "[A-Za-z0-9_./-]+\.(py|ts|tsx|js|jsx)$" || true)
   fi
-  [ -z "$file_path" ] && exit 0
 fi
 
-# Resolving a merge rewrites lines both branches already had reviewed.
-case "$file_path" in
-  /*) file_dir=$(dirname "$file_path") ;;
-  *) file_dir=$(dirname "$session_cwd/$file_path") ;;
-esac
-[ -d "$file_dir" ] || file_dir=$session_cwd
-git_dir=$(git -C "$file_dir" rev-parse --absolute-git-dir 2>/dev/null || true)
-[ -n "$git_dir" ] && [ -f "$git_dir/MERGE_HEAD" ] && exit 0
+file_path=""
+while IFS= read -r target; do
+  if needs_review "$target"; then file_path=$target; break; fi
+done <<< "$targets"
+[ -z "$file_path" ] && exit 0
 
 line_count=$(printf '%s' "$content" | awk 'END{print NR}')
 
@@ -91,7 +112,7 @@ if [ "$line_count" -ge "$threshold" ]; then
   cat <<EOF
 {
   "decision": "block",
-  "reason": "Substantial change to $file_path: $line_count lines. Per ADR 0002 (layered enforcement, HARD level), run /team-setup:discipline-check (or invoke the code-reviewer agent) before continuing. To disable: set REVIEW_THRESHOLD=0. To relax: raise the threshold."
+  "reason": "Review due: $file_path got $line_count new lines. Finish the change, then before handing it over start a fresh general-purpose subagent that runs team-setup:review-pr on our local diff as the reviewer. One review covers the whole change. To disable: set REVIEW_THRESHOLD=0."
 }
 EOF
 fi
