@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: MUST use when implementing any feature or bugfix, BEFORE writing implementation code. Test first, watch it fail, write minimal code to pass - Iron Law: no production code without a failing test first. Rigid recipe; per ADR 0002, project-level TDD is SOFT-tier but invoking THIS skill commits to the strict cycle. Vendored from `superpowers:test-driven-development` v5.1.0.
+description: MUST use when implementing any feature or bugfix, or fixing code from review feedback, BEFORE writing implementation code. Test first, watch it fail, write minimal code to pass - Iron Law: no production code without a failing test first. Rigid recipe; per ADR 0002, project-level TDD is SOFT-tier but invoking THIS skill commits to the strict cycle. Vendored from `superpowers:test-driven-development` v5.1.0.
 ---
 
 # tdd
@@ -199,7 +199,7 @@ For systematic debugging, hand off to `/team-setup:debug` after a TDD-driven fix
 
 ## After substantial TDD work
 
-Per [ADR 0002](../../../docs/decisions/0002-layered-enforcement.md), Write/Edit ≥50 lines triggers `review-required` (HARD-tier). Run `/team-setup:discipline-check` to dispatch `team-reviewer` for a final pass - TDD coverage is one of the things it checks.
+Per [ADR 0002](../../../docs/decisions/0002-layered-enforcement.md), Write/Edit ≥50 lines triggers `review-required` (HARD-tier). Run `/team-setup:review-pr` on our local diff, in a fresh subagent - TDD coverage is one of the things it checks.
 
 ## Final rule
 

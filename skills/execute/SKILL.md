@@ -1,6 +1,6 @@
 ---
 name: execute
-description: MUST use when executing a written implementation plan from `docs/features/<feature>/plan.md`. Loads plan, reviews critically, executes tasks task-by-task with TodoWrite tracking, stops at blockers, then chains into `/team-setup:discipline-check` after substantial work. Vendored from `superpowers:executing-plans` v5.1.0.
+description: MUST use when executing a written implementation plan from `docs/features/<feature>/plan.md`. Loads plan, reviews critically, executes tasks task-by-task with TodoWrite tracking, stops at blockers, then chains into `/team-setup:review-pr` after substantial work. Vendored from `superpowers:executing-plans` v5.1.0.
 ---
 
 # execute
@@ -43,7 +43,7 @@ While tasks remain, end each reply with a short **Deferred** list - lint, migrat
 
 The PostToolUse hooks fire automatically:
 - `capture-nudge` (≥10 lines Write/Edit) - suggests `/team-setup:doc-capture` for capturing what changed
-- `review-required` (≥50 lines Write/Edit) - blocks the next turn until review evidence
+- `review-required` (≥50 lines Write/Edit) - asks for a `review-pr` run before handing the change over
 
 Honor these. The block isn't a bug - it's the HARD-tier enforcement per ADR 0002.
 
@@ -51,8 +51,8 @@ Honor these. The block isn't a bug - it's the HARD-tier enforcement per ADR 0002
 
 After all tasks complete and verified:
 
-1. Run `/team-setup:discipline-check` to dispatch `team-reviewer` for a final check (TDD/DRY/SOLID/no-shortcuts).
-2. Address any violations the reviewer surfaces.
+1. Run `/team-setup:review-pr` on our local diff, in a fresh subagent.
+2. Handle its findings the way `review-pr` says.
 3. Suggest next-step skills based on what shipped:
    - Code shipped → `/team-setup:write-pr-description` for the PR
    - Domain knowledge discovered → `/team-setup:update-docs` to capture it
@@ -106,7 +106,7 @@ If the design itself is wrong, go back to `/team-setup:brainstorm`. Don't try to
 |---|---|
 | `/team-setup:doc-capture` | after substantial work, capture session learnings |
 | `/team-setup:doc-adr` | record decisions made during execution |
-| `/team-setup:discipline-check` | final review before declaring done |
+| `/team-setup:review-pr` | final review before declaring done |
 | `/team-setup:write-pr-description` | when ready to ship |
 | `/team-setup:update-docs` | when domain knowledge changed |
 

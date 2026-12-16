@@ -1,18 +1,32 @@
 ---
 name: review-pr
-description: MUST use when asked to review someone else's PR or pull request, or handed a GitHub PR URL to review - reviews the PR against its ticket, walks the edge cases, and writes review.md ready to paste as one PR comment. Read-only, phased. For checking our own uncommitted changes use discipline-check instead.
-argument-hint: <PR_URL or TICKET e.g. ABC-123> [more PR URLs]
+description: Use for every code review - a PR URL, someone else's pull request, a re-review, or our own local changes before commit ("review my changes", "run a local review", or when the review-required hook asks). Reviews the change against its ticket and walks the edge cases. Read-only. A PR gets a review.md to paste as one comment; our own changes get a findings list.
+argument-hint: <PR_URL or TICKET e.g. ABC-123, or nothing for our local changes> [more PR URLs]
 ---
 
 # review-pr
 
-Review a teammate's PR against the ticket it implements. The ticket says what the PR should do; the diff is checked against it, not the other way round.
+Review a change - a teammate's PR or our own local diff - against the ticket it implements. The ticket says what the change should do; the diff is checked against it, not the other way round.
 
 ## Inputs
 
 - `$ARGUMENTS` - PR URLs, a ticket key (`ABC-123`), or both, in any order. More than one PR when the change spans repos (backend + frontend).
 - No ticket key: read it from the PR description (SHARED.md "Finding a PR's ticket"). The work folder is named after that key.
 - No PR URL: `gh pr list --search "<ticket>" --state open`, then confirm the PR with the user before going on.
+
+## Reviewing our own changes
+
+**Started as the reviewer?** Skip to the differences below and review. Don't start another agent.
+
+Otherwise: the session that wrote the code doesn't review it. Start a fresh general-purpose subagent with the Agent tool, and give it the ticket key, the repo path and the base branch. Leave out our conclusions. Tell it to invoke `team-setup:review-pr` as the reviewer.
+
+The reviewer follows the phases below, with these differences:
+
+- **What to read:** `git diff <base>...HEAD`, uncommitted changes and untracked files from `git status`. The base is the branch this one merges into, which in a PR chain is the parent branch, not master.
+- **No stops:** it runs all phases and returns the findings in the Phase 4 format, without writing `review.md`.
+- **No ticket found:** it says so and reviews against the stated intent.
+
+Back in the main session, check each finding against the code (SHARED.md "Review feedback is a claim"), fix what holds when the fix stays inside this change, and tell the user what was found and fixed. Ask first when a fix changes the design or the scope.
 
 ## Required preparation
 
@@ -23,7 +37,7 @@ Review a teammate's PR against the ticket it implements. The ticket says what th
 ## Rules
 
 - **Read-only.** No product-code edits, commits, pushes, or posts to GitHub or Jira.
-- **Phase by phase.** Stop at the end of each phase and wait for the user's go.
+- **Phase by phase, for a PR.** Stop at the end of each phase and wait for the user's go.
 - **Ticket wins.** Where the PR and the ticket disagree, that difference is a finding.
 - **Mark every claim** verified (`path/file.py:L42`, a command's output, or data) or assumed.
 - Work files go in `.planning/reviews/<ticket>/` (gitignored): `notes.md` for working notes, `helpers.py` for prod reads, `review.md` for GitHub.
@@ -48,7 +62,12 @@ Walk every changed path for:
 | Tenant leakage | a query not scoped to the tenant (company, account, workspace) |
 | Project traps | every gotcha the repo's `CLAUDE.md` lists - id uniqueness, multi-property setups, slow admin widgets |
 | Races and idempotency | double submit, a task retried after partial work, locks |
-| Timezones | dates vs datetimes, a tenant or location timezone vs UTC |
+| Stale state | an older result, approval or decision that still counts after the change; an object loaded before the write and read after it |
+| Lost work | the first attempt fails, times out or is blocked: what runs it again, and does the caller still report success? |
+| People and rows that ended | someone who moved out, was released or removed, but is still counted, sent or waited for |
+| Every way in | each path that reaches the new behavior (view, task, webhook, admin) fires it once, and none is missed |
+| Dates and timezones | dates vs datetimes, whose "today" it is (server or location), DST, month ends, 29 Feb, first and last day of a range |
+| Money | floats, rounding without a stated mode, parts rounded separately that miss the total, cents vs dollars, zero and negative amounts |
 | Large data | N+1 queries, unbounded querysets, a dropdown that loads a whole table |
 | Migrations | backwards-compatible, safe on a large table, reversible - flag, don't block |
 | Feature flags | both flag states, and the rollout path |
@@ -63,8 +82,10 @@ Then downstream and across repos:
 ## Phase 3 - Code review
 
 - Correctness first. Then naming, duplication with existing utils, consistency with nearby code, error handling, logging, security.
-- Hold the code to our rules: `SHARED.md` code conventions, plus the repo's own clean-code skills when it has them.
-- Tests: do they cover the change and the Phase 2 edge cases? Assertions missing? An existing test class extended rather than a new one? Do the tests pin behavior, or only mocks?
+- Hold the code to our rules: `SHARED.md` code conventions, plus the repo's `.claude/rules/` and its own clean-code skills when it has them.
+- New functions are fully typed where the language allows it, and each function or class has one job. `--no-verify`, `eslint-disable`, `# noqa` or `# type: ignore` without a reason is a finding.
+- Tests: do they cover the change and the Phase 2 edge cases? Assertions missing? An existing test class extended rather than a new one? Hold them to the test rules in the repo's `CLAUDE.md`.
+- **Can each new test fail?** Name the line that would turn it red if we broke it. No such line is a finding: a mock replaces the code under test, the fixture never reaches the changed branch, or the expected value comes from the code itself.
 - Run only the tests the PR added or touched. Never the full suite.
 - A comment that restates the code is a Nit; a comment explaining a domain why stays.
 
@@ -101,6 +122,7 @@ GitHub markdown, ready to paste as one PR comment:
 ## Don't
 
 - Don't post anything. The user pastes `review.md`.
+- Don't review our own code in the session that wrote it.
 - Don't write an explainer here. Someone who wants to understand the PR rather than judge it needs `pr-overview`.
 - Don't review against the PR description when the ticket is available - the description is the author's reading of the ticket.
 - Don't block on migrations behind master or style the linters already enforce.

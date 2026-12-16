@@ -1,6 +1,6 @@
 ---
 name: debug
-description: MUST use when encountering any bug, test failure, or unexpected behavior, BEFORE proposing fixes. Four-phase rigid recipe: root-cause investigation → pattern analysis → hypothesis testing → implementation. Iron Law: no fixes without root cause. Chains into `/team-setup:tdd` for failing test (Phase 4) + `/team-setup:discipline-check` after substantial fixes. Vendored from `superpowers:systematic-debugging` v5.1.0.
+description: MUST use when encountering any bug, test failure, or unexpected behavior, BEFORE proposing fixes. Four-phase rigid recipe: root-cause investigation → pattern analysis → hypothesis testing → implementation. Iron Law: no fixes without root cause. Chains into `/team-setup:tdd` for failing test (Phase 4) + `/team-setup:review-pr` after substantial fixes. Vendored from `superpowers:systematic-debugging` v5.1.0.
 ---
 
 # debug
@@ -178,7 +178,7 @@ If systematic investigation reveals the issue is truly environmental, timing-dep
 
 ## After substantial debug work
 
-Per [ADR 0002](../../../docs/decisions/0002-layered-enforcement.md), Write/Edit ≥50 lines triggers `review-required` (HARD-tier). Run `/team-setup:discipline-check` to dispatch `team-reviewer` for a final pass - ensures the fix addresses root cause, not symptom.
+Per [ADR 0002](../../../docs/decisions/0002-layered-enforcement.md), Write/Edit ≥50 lines triggers `review-required` (HARD-tier). Run `/team-setup:review-pr` on our local diff, in a fresh subagent - ensures the fix addresses root cause, not symptom.
 
 If the bug fix produced an ADR-worthy decision (e.g., "we now always retry on transient API failures"), capture via `/team-setup:doc-adr`.
 
