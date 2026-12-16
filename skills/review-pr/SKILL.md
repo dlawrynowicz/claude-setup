@@ -86,7 +86,7 @@ Then downstream and across repos:
 - New functions are fully typed where the language allows it, and each function or class has one job. `--no-verify`, `eslint-disable`, `# noqa` or `# type: ignore` without a reason is a finding.
 - Tests: do they cover the change and the Phase 2 edge cases? Assertions missing? An existing test class extended rather than a new one? Hold them to the test rules in the repo's `CLAUDE.md`.
 - **Can each new test fail?** Name the line that would turn it red if we broke it. No such line is a finding: a mock replaces the code under test, the fixture never reaches the changed branch, or the expected value comes from the code itself.
-- Run only the tests the PR added or touched. Never the full suite.
+- Read the tests, never run them. Say in the summary that no tests were run.
 - A comment that restates the code is a Nit; a comment explaining a domain why stays.
 
 ## Phase 4 - Write review.md
