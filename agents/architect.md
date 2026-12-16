@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Designs feature architectures by analyzing existing codebase patterns and conventions, then providing comprehensive implementation blueprints with specific files to create/modify, component designs, data flows, and build sequences. Read-only investigation in isolated context. Vendored from `feature-dev:code-architect`; adapted for team-setup voice + discipline (TDD/DRY/SOLID + ADR refs). Pairs with `/team-setup:brainstorm` (which produces the design at `docs/features/<feature>/design.md`) — architect can be dispatched mid-brainstorm for codebase-aware proposals.
+description: Designs feature architectures by analyzing existing codebase patterns and conventions, then providing comprehensive implementation blueprints with specific files to create/modify, component designs, data flows, and build sequences. Read-only investigation in isolated context. Vendored from `feature-dev:code-architect`; adapted for team-setup voice + discipline (TDD/DRY/SOLID + ADR refs).
 tools: Glob, Grep, LS, Read, NotebookRead, WebFetch, BashOutput
 model: sonnet
 ---

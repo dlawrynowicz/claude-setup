@@ -16,14 +16,14 @@ Inside Claude, run the guided onboarding wizard:
 /team-setup:bootstrap-new-machine    # explicit-invoke; walks audit → apply → verify
 ```
 
-Or skip the wizard and smoke-test directly — type *"let's add a feature"*, `team-setup:brainstorm` should auto-fire. If it doesn't, see [Verify](#verify-it-works) and [Troubleshooting](#troubleshooting).
+Or skip the wizard and smoke-test directly — type *"review my changes"*, `team-setup:review-pr` should auto-fire. If it doesn't, see [Verify](#verify-it-works) and [Troubleshooting](#troubleshooting).
 
 ## What's inside
 
 | | inventory |
 |---|---|
-| **26 skills** | `brainstorm`, `plan`, `execute`, `debug`, `tdd`, `harvest`, `bootstrap-new-machine` (guided onboarding wizard), `team-doctor`, `team-curate`, `doc-feature`, `doc-capture`, `doc-adr`, `doc-audit`, `audit-memory`, `scratch` (mid-session notes), `recall` (search prior sessions), `glossary-check`, `update-docs`, `write-ticket`, `write-tech-plan`, `write-product-doc`, `write-pr-description`, `review-pr`, `pr-overview`, `write-e2e-test-plan`, `reply-to-qa` *(plus `SHARED.md` — shared content, not a skill)* |
-| **3 agents** | `architect` (read-only design), `explore` (read-only investigation), `planner` (write plans, dispatched via `context: fork` from `plan` skill) |
+| **23 skills** | `debug`, `tdd`, `harvest`, `bootstrap-new-machine` (guided onboarding wizard), `team-doctor`, `team-curate`, `doc-feature`, `doc-capture`, `doc-adr`, `doc-audit`, `audit-memory`, `scratch` (mid-session notes), `recall` (search prior sessions), `glossary-check`, `update-docs`, `write-ticket`, `write-tech-plan`, `write-product-doc`, `write-pr-description`, `review-pr`, `pr-overview`, `write-e2e-test-plan`, `reply-to-qa` *(plus `SHARED.md` (voice, writing), `SHARED-code.md` and `SHARED-review.md` — shared rules, not skills)* |
+| **2 agents** | `architect` (read-only design), `explore` (read-only investigation) |
 | **6 handlers across 3 hook events** | `SessionStart` → `session-start.sh` · `PreToolUse:Bash` → `scan-destructive.sh` · `PostToolUse:Write\|Edit\|Bash` → `wrap-comments.sh` + `review-required.sh` + `capture-nudge.sh` + `code-style-reminder.sh` |
 | **4 templates** | `CLAUDE.md.global.template`, `CLAUDE.md.project.template`, `glossary.md.template`, `settings.json.template` |
 | **setup/** | OS-level integration (run once per machine): `bootstrap.sh` (pre-flight) · `install.sh` (statusline + CLAUDE.md + settings.json merge) · `statusline.mjs` + launcher · `demo-tarballs.sh` (workshop tool). See [setup/README.md](setup/README.md). |
@@ -32,7 +32,7 @@ Or skip the wizard and smoke-test directly — type *"let's add a feature"*, `te
 
 You do not invoke any of this. You describe work the way you normally would; the plugin decides what fires. Three things happen to you.
 
-**1. A skill loads before Claude starts.** Say *"add a feature"* and `brainstorm` runs first - Claude asks one question at a time and writes a design doc before touching code. Say *"this test is failing"* and `debug` runs first - Claude is not allowed to propose a fix until it has stated a root cause. This is the biggest behaviour change: **Claude stops answering immediately and starts asking.** If you already know what you want, say so and it moves on.
+**1. A skill loads before Claude starts.** Say *"add this argument"* and `tdd` runs first - Claude writes a failing test before the code. Say *"this test is failing"* and `debug` runs first - Claude is not allowed to propose a fix until it has stated a root cause. For a bigger change, start in plan mode: Claude reads the code, agrees the plan with you, then builds.
 
 **2. Writing code triggers reminders you did not ask for.** Every file write is inspected:
 
@@ -74,9 +74,7 @@ Pre-flight (outside Claude): `bash setup/bootstrap.sh` from the cloned repo veri
 
 | user intent | skill / agent |
 |---|---|
-| "let's build X" / "add a feature" | `team-setup:brainstorm` |
-| spec exists, write a plan | `team-setup:plan` *(auto-forks to `planner` subagent)* |
-| plan exists, execute it | `team-setup:execute` |
+| "let's build X", design and plan it | plan mode *(Shift+Tab)*; a design others review: `team-setup:write-tech-plan` |
 | bug, test failure, unexpected behavior | `team-setup:debug` |
 | implementing — test first | `team-setup:tdd` |
 | review a PR, or our own changes | `team-setup:review-pr` *(our own changes: in a fresh subagent)* |
@@ -95,7 +93,7 @@ Full catalog: type `/team-setup:` inside Claude.
 After `--plugin-dir` loads:
 
 1. **Plugin loaded?** Run `/plugin` — `team-setup` should appear in the list.
-2. **Skills auto-fire?** Type *"let's brainstorm a feature"* — `brainstorm` skill should activate (you'll see it in the response).
+2. **Skills auto-fire?** Type *"review my changes"* — `review-pr` skill should activate (you'll see it in the response).
 3. **Full menu?** Type `/team-setup:` (with the colon) — full skill list shows in the slash command menu.
 
 If anything fails, jump to [Troubleshooting](#troubleshooting).

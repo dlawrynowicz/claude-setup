@@ -33,7 +33,7 @@ When dispatching any agent (code-explorer, code-architect, code-reviewer, etc.),
 
 > *"Apply our team discipline — see `./CLAUDE.md` and `./docs/decisions/`. Specifically: TDD, DRY (3+ repeats abstract), SOLID, no shortcuts on security or architecture."*
 
-This is the L2 layer — the discipline gets passed forward into the agent's isolated context. Specialized agents (like `team-setup:planner`) bake the rules in directly (L1). Value-neutral agents (like `code-explorer`) operate fine without team awareness (L3 — Claude applies discipline to their findings post-hoc).
+This is the L2 layer — the discipline gets passed forward into the agent's isolated context. Specialized agents (like `team-setup:architect`) bake the rules in directly (L1). Value-neutral agents (like `code-explorer`) operate fine without team awareness (L3 — Claude applies discipline to their findings post-hoc).
 
 ## Operations
 

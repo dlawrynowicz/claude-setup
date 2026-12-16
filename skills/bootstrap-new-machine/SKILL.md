@@ -59,7 +59,7 @@ After curate finishes, test that the setup actually works:
 
 1. **Plugin reload check:** Tell the user - "Restart Claude (Ctrl+D, then re-run with `--plugin-dir`) so SessionStart hook picks up the new state."
 
-2. **Auto-pickup test:** Once restarted, the user types something like *"let's brainstorm a feature"* - `team-setup:brainstorm` should auto-fire. Confirm by looking for the skill in the response.
+2. **Auto-pickup test:** Once restarted, the user types something like *"review my changes"* - `team-setup:review-pr` should auto-fire. Confirm by looking for the skill in the response.
 
 3. **Catalog tour:** Inside Claude, type `/team-setup:` (with the colon) - the slash menu shows the full skill catalog.
 
@@ -71,7 +71,7 @@ If anything fails, refer the user to README §Troubleshooting for the diagnosis 
 
 After verification, summarize:
 - What got installed (which scopes, which files)
-- What's next - daily workflow: `team-setup:doc-feature <name>` to scaffold a feature, then `team-setup:brainstorm` → `team-setup:plan` → `team-setup:execute` for the build cycle
+- What's next - daily workflow: `team-setup:doc-feature <name>` to scaffold a feature, plan mode for the design and the steps, `team-setup:tdd` to build, `team-setup:review-pr` before handing over
 - Where to tune when a skill fires - its `description`
 - Where to override skills - personal `~/.claude/skills/<name>/` takes precedence over plugin
 
