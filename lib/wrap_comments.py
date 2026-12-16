@@ -2,7 +2,7 @@
 Rewrap comments and docstrings so lines break at clause boundaries instead of wherever the
 column limit falls.
 
-Enforces the rule in skills/SHARED.md, "Comments and docstrings". That rule was written down long
+Enforces the rule in skills/SHARED-code.md, "Comments and docstrings". That rule was written down long
 before this tool existed and still got broken constantly, because judging a clause boundary by eye
 on every edit does not happen. This makes it mechanical.
 

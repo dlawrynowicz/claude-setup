@@ -3,7 +3,7 @@
 #
 # Puts the house comment style in front of Claude the first time it writes code in a session.
 #
-# The rules already live in skills/SHARED.md and the per-language clean-code skills, but Claude
+# The rules already live in skills/SHARED-code.md and the per-language clean-code skills, but Claude
 # often writes code without loading them, and the misses are only caught later in review.
 # This fires on the write itself.
 #
@@ -76,7 +76,7 @@ marker="${TMPDIR:-/tmp}/claude-style-reminder-${session:-$PPID}-${family}"
 touch "$marker"
 
 cat <<REMINDER
-House code style applies to this file (skills/SHARED.md; also the project's $skill skill):
+House code style applies to this file (skills/SHARED-code.md; also the project's $skill skill):
 - Simple beats clever. The reader should follow this file top to bottom without holding stack frames.
 - A helper called once belongs inlined in its caller. Extracting it is only right when it stays on
   the entity it reads (a model or queryset method) - if extracting adds an import to the caller,
@@ -96,7 +96,7 @@ REMINDER
 case "$file_path" in
   *test*|*spec*)
     cat <<REMINDER
-Test file (SHARED.md "Tests that actually pin behaviour"):
+Test file (SHARED-code.md "Tests that actually pin behaviour"):
 - Run every new test against the unfixed code and watch it fail first.
 - A matcher that cannot fail on that node is not an assertion: toHaveText('') on an <input> always
   passes - assert what the user sees (toHaveValue).

@@ -2,7 +2,7 @@
 # wrap-comments.sh — PostToolUse hook (SOFT enforcement)
 #
 # Rewraps comments and docstrings in a file Claude just wrote so every line ends at a clause
-# boundary, per skills/SHARED.md "Comments and docstrings". Handles Python, TypeScript and
+# boundary, per skills/SHARED-code.md "Comments and docstrings". Handles Python, TypeScript and
 # JavaScript.
 #
 # Runs silently and never blocks: it rewrites the file the way `ruff --fix` does. The rule is
@@ -67,7 +67,7 @@ for file_path in $files; do
 
   if [ -n "$redundant" ]; then
     cat <<REPORT
-Redundant comments in $file_path (skills/SHARED.md, "Comments and docstrings"):
+Redundant comments in $file_path (skills/SHARED-code.md, "Comments and docstrings"):
 $redundant
 Naming the predicate is the documentation. Delete the header, or if the name really needs a
 paragraph to explain, the name is wrong - rename it instead.

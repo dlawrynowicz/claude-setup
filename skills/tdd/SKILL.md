@@ -32,7 +32,7 @@ Per [ADR 0002 layered enforcement](../../../docs/decisions/0002-layered-enforcem
 
 ## Required preparation
 
-1. Read [`../SHARED.md`](../SHARED.md) for tone + ecosystem.
+1. Read [`../SHARED-code.md`](../SHARED-code.md) - naming, comments, "Abstraction & DRY", "Tests that actually pin behaviour". Fixing review feedback: also [`../SHARED-review.md`](../SHARED-review.md).
 2. Read [ADR 0002 layered enforcement](../../../docs/decisions/0002-layered-enforcement.md).
 3. Run `git branch --show-current` for context.
 
@@ -65,7 +65,7 @@ RED (write failing test) → verify fails correctly
 
 Write one minimal test showing what should happen.
 
-**Before writing a test that asserts something is rejected, stop and ask.** A test named `test_..._is_rejected` bakes a restriction into the suite, and from then on the guard looks correct because a test demands it. Confirm the requirement is a system constraint rather than a process expectation, and name which existing flow the guard breaks, before the RED test exists. `SHARED.md` ("Implementing from a ticket: ask before you restrict") has the full rule; `execute` has the same gate.
+**Before writing a test that asserts something is rejected, stop and ask.** A test named `test_..._is_rejected` bakes a restriction into the suite, and from then on the guard looks correct because a test demands it. Confirm the requirement is a system constraint rather than a process expectation, and name which existing flow the guard breaks, before the RED test exists. `SHARED-code.md` ("Implementing from a ticket: ask before you restrict") has the full rule.
 
 **Good:**
 ```typescript

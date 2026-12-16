@@ -23,7 +23,7 @@ If you haven't completed Phase 1, you cannot propose fixes.
 
 ## Required preparation
 
-1. Read [`../SHARED.md`](../SHARED.md) for tone + ecosystem.
+1. Read [`../SHARED.md`](../SHARED.md) - voice, "Prod data helpers" - and "Check the data before you design" in [`../SHARED-code.md`](../SHARED-code.md).
 2. Read [ADR 0002 layered enforcement](../../../docs/decisions/0002-layered-enforcement.md).
 3. Run `git branch --show-current` for context.
 

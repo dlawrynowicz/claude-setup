@@ -30,7 +30,8 @@ For each gap the audit found, propose a specific change. Group by scope:
 - `statusLine.command` not at expected path → set to `$HOME/.claude/statusline-launcher.sh`
 - `statusline.mjs` / `statusline-launcher.sh` missing → copy from `<plugin-root>/setup/` (run `setup/install.sh` once for the OS-level wiring)
 - Plugins outside keep list → offer to set their `enabledPlugins` entries to `false` (this is the prune)
-- `~/.claude/skills/SHARED.md` is a regular file → it is a fork. Project skills reference it by absolute path, so they read the fork while harvests edit the plugin copy, and neither side knows. Repair in this order, because the fork usually holds real content:
+- `~/.claude/skills/` is missing a symlink to one of the plugin's `SHARED.md`, `SHARED-code.md`, `SHARED-review.md` → add it.
+- One of those three is a regular file → it is a fork. The steps below say `SHARED.md`; use the file that forked. Project skills reference it by absolute path, so they read the fork while harvests edit the plugin copy, and neither side knows. Repair in this order, because the fork usually holds real content:
   1. Diff it against `<plugin-root>/skills/SHARED.md`. List every rule the fork has and the plugin doesn't.
   2. Give each one a home as its own plan item - a universal rule goes into the plugin's `SHARED.md`, a project term or docs index goes to that project's `docs/glossary.md` or `CLAUDE.md`. Never drop one to make the diff clean.
   3. Back up to `SHARED.md.pre-reconcile-<date>.bak`, then replace the file with a symlink to `<plugin-root>/skills/SHARED.md`.
@@ -44,25 +45,25 @@ For each gap the audit found, propose a specific change. Group by scope:
 
 ### Project local (`./.claude/`)
 - Missing `settings.local.json` → offer to create empty (untracked; user owns content)
-- Project clean-code skills out of date with `SHARED.md` → offer to refresh (see below)
+- Project clean-code skills out of date with `SHARED-code.md` → offer to refresh (see below)
 
 ### Refreshing project clean-code skills
 
-Project-local skills (`.claude/skills/*-clean-code/SKILL.md`) restate the universal rules from [`../SHARED.md`](../SHARED.md) in the project's own language and examples. That duplication is deliberate - a skill is read standalone, so it has to carry the rule - and it means the copies drift whenever `SHARED.md` changes.
+Project-local skills (`.claude/skills/*-clean-code/SKILL.md`) restate the universal rules from [`../SHARED-code.md`](../SHARED-code.md) in the project's own language and examples. That duplication is deliberate - a skill is read standalone, so it has to carry the rule - and it means the copies drift whenever `SHARED-code.md` changes.
 
 For each `.claude/skills/*/SKILL.md` whose description mentions code quality or code review:
 
-1. Read the skill and `SHARED.md`.
-2. For each universal rule in `SHARED.md`'s "Code writing conventions", check whether the skill covers it. Cover means the rule is present in some form, not that the wording matches.
-3. Propose one plan entry per missing rule, phrased in the project's language with an example from that project's code. Never paste the `SHARED.md` wording in - a generic example in a project skill is the thing that makes it get skimmed.
+1. Read the skill and `SHARED-code.md`.
+2. For each universal rule in `SHARED-code.md`, check whether the skill covers it. Cover means the rule is present in some form, not that the wording matches.
+3. Propose one plan entry per missing rule, phrased in the project's language with an example from that project's code. Never paste the `SHARED-code.md` wording in - a generic example in a project skill is the thing that makes it get skimmed.
 4. Leave project-specific rules alone. They are the reason the skill exists.
 
 Show these as ordinary plan items so each is confirmed separately:
 
 ```
 [project local, ./.claude/skills/]
-  L2. <lang>-clean-code: add "ask before you restrict" (SHARED.md rule, currently missing)
-  L3. python-clean-code: refresh "Comments" - SHARED.md now leads with the allowlist
+  L2. <lang>-clean-code: add "ask before you restrict" (SHARED-code.md rule, currently missing)
+  L3. python-clean-code: refresh "Comments" - SHARED-code.md now leads with the allowlist
 ```
 
 ## Show the plan

@@ -3,7 +3,7 @@
 #
 # Reports two setup problems, and says nothing when there are none:
 #   1. Docs nobody has touched for STALE_DAYS (default 90).
-#   2. A forked ~/.claude/skills/SHARED.md, which silently splits the rule set in two.
+#   2. A forked SHARED*.md in ~/.claude/skills, which silently splits the rule set in two.
 #
 # Reads stdin JSON (SessionStart event with cwd); writes hookSpecificOutput JSON.
 
@@ -40,12 +40,16 @@ audit_msg=""
   fi
 } || audit_msg=""
 
-# 2. SHARED.md fork.
+# 2. Shared rules fork.
 fork_msg=""
 {
-  shared="$HOME/.claude/skills/SHARED.md"
-  if [ -e "$shared" ] && [ ! -L "$shared" ]; then
-    fork_msg="~/.claude/skills/SHARED.md is a regular file, not a symlink to this plugin's skills/SHARED.md. Project skills reference it by absolute path, so they read that copy while the plugin's rules move on and neither side knows. Run team-setup:team-curate to reconcile it."
+  forked=""
+  for name in SHARED.md SHARED-code.md SHARED-review.md; do
+    shared="$HOME/.claude/skills/$name"
+    if [ -e "$shared" ] && [ ! -L "$shared" ]; then forked="${forked:+$forked, }$name"; fi
+  done
+  if [ -n "$forked" ]; then
+    fork_msg="Regular files in ~/.claude/skills, not symlinks to this plugin's skills/: $forked. Project skills reference them by absolute path, so they read that copy while the plugin's rules move on and neither side knows. Run team-setup:team-curate to reconcile."
   fi
 } || fork_msg=""
 

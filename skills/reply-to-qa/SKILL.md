@@ -10,7 +10,7 @@ A reply that answers in the first sentence.
 
 ## Before you start
 
-- Read [SHARED.md](../SHARED.md) - "Answering a person", "Handing text over", "Review feedback is a claim".
+- Read [SHARED.md](../SHARED.md) - "Answering a person", "Handing text over". PR feedback: also [SHARED-review.md](../SHARED-review.md).
 - Work out whether it's a bug, expected behavior, or a decision someone has to make. PR feedback: check each comment against the code before agreeing.
 
 ## Writing it

@@ -17,7 +17,7 @@ Most repeat mistakes are not missing rules. They are rules that never reached th
 
 ## Required preparation
 
-1. Read [`../SHARED.md`](../SHARED.md) for tone and the existing rule set.
+1. Read [`../SHARED.md`](../SHARED.md) for tone. The existing rules are in `SHARED.md` (voice, writing), `SHARED-code.md` and `SHARED-review.md`.
 2. Know what actually happened. A finding needs a real trigger: a reviewer comment, a failing check, a correction the user typed. "This could be a problem" is not a finding.
 
 ## Phase 1 - state the finding as a behaviour
@@ -33,7 +33,7 @@ If you cannot write that sentence, you do not have a finding yet. Stop and ask.
 Grep the rule sets for the behaviour, using the *words a rule would use*, not the words the reviewer used:
 
 ```
-grep -rin "<concept>" skills/SHARED.md skills/*/SKILL.md
+grep -rin "<concept>" skills/SHARED*.md skills/*/SKILL.md
 grep -rin "<concept>" <project>/.claude/skills/*/SKILL.md
 ```
 
@@ -53,7 +53,10 @@ Where it goes:
 
 | kind of lesson | home |
 |---|---|
-| Language- and project-agnostic (naming, comments, tests, decomposition) | `team-setup/skills/SHARED.md` |
+| Language- and project-agnostic (naming, comments, tests, decomposition) | `team-setup/skills/SHARED-code.md` |
+| How we write or reply (voice, docs, handing text over) | `team-setup/skills/SHARED.md` |
+| Reading a PR or handling review feedback | `team-setup/skills/SHARED-review.md` |
+| A new skill | follow [skill-authoring.md](skill-authoring.md) |
 | Specific to one language's idioms in this repo | that project's `<lang>-clean-code` skill |
 | A domain fact about this codebase | project memory or `docs/` |
 | A workflow step people keep skipping | the relevant team-setup skill's recipe |

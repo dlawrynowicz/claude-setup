@@ -20,7 +20,7 @@ Turn a subject into one self-contained HTML page. After reading it, a newcomer k
 
 ## Required preparation
 
-1. Read [`../SHARED.md`](../SHARED.md) - voice, "Reading a PR without touching the checkout", "Finding other repos".
+1. Read [`../SHARED.md`](../SHARED.md) - voice, "Finding other repos" - and [`../SHARED-review.md`](../SHARED-review.md) - "Reading a PR without touching the checkout".
 2. Read the repo's `CLAUDE.md` - abbreviations, gotchas, the team's own words.
 3. Load the `artifact-design` and `artifact-diagramming` skills, and follow their page contract.
 4. The project has an example at `.claude/examples/pr-overview.html`: read it once to match its depth and its CSS and SVG. Don't copy its content.
@@ -42,7 +42,7 @@ Turn a subject into one self-contained HTML page. After reading it, a newcomer k
 
 The code is the source of truth. PR text, tickets and READMEs are context. The bullets below are for PRs; for another subject, take the same steps from its sources in the Inputs table: what it is, what came before, the code, the findings.
 
-- **The PRs:** title, body, base and head, stats, commits, and the ticket from the description (SHARED.md "Finding a PR's ticket").
+- **The PRs:** title, body, base and head, stats, commits, and the ticket from the description (SHARED-review.md "Finding a PR's ticket").
 - **Related PRs:** every child PR of a release PR (its body, and `Merge pull request #N` commits). Their "how tested" sections are the best source of examples. Open PRs targeting the branch are follow-ups - keep them apart from merged work.
 - **The code:** READMEs in touched packages, new modules in full, diffs of changed ones, models, migrations, commands, infra config, fixtures, the list of test files.
 - **The baseline:** what the base branch already had, so new and existing pieces don't read as one blob.

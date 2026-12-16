@@ -37,7 +37,7 @@ Read-only audit. Reports state; never writes.
 | CLAUDE.md has each required section | `grep -c "^## Voice"`, etc. |
 | statusline.mjs present | `test -f ~/.claude/statusline.mjs` |
 | statusline-launcher.sh present + executable | `test -x ~/.claude/statusline-launcher.sh` |
-| `SHARED.md` is the plugin's, not a fork | `test -L ~/.claude/skills/SHARED.md`. It must be a symlink to `$CLAUDE_PLUGIN_ROOT/skills/SHARED.md`. A regular file there is a fork that drifts silently - project skills reference it by absolute path, so they read the fork while harvests edit the plugin copy. |
+| `SHARED.md`, `SHARED-code.md`, `SHARED-review.md` are the plugin's, not forks | `test -L ~/.claude/skills/<file>` for each. It must be a symlink to the same file in `$CLAUDE_PLUGIN_ROOT/skills/`. A regular file there is a fork that drifts silently - project skills reference it by absolute path, so they read the fork while harvests edit the plugin copy. |
 | Skills inventory | list `~/.claude/skills/` |
 | Memory health | list `~/.claude/projects/*/memory/MEMORY.md` files; flag any > 200 lines (signal of body content, not index) |
 
@@ -51,7 +51,7 @@ Read-only audit. Reports state; never writes.
 | Living docs at root of docs/ | `ls docs/*.md` |
 | Hookify rules (if hookify enabled) | `ls .claude/hookify.*.local.md` |
 | settings.local.json | `test -f .claude/settings.local.json` |
-| Project clean-code skills cover the `SHARED.md` rules | for each `.claude/skills/*/SKILL.md` about code quality, list which "Code writing conventions" rules it doesn't cover |
+| Project clean-code skills cover the `SHARED-code.md` rules | for each `.claude/skills/*/SKILL.md` about code quality, list which rules it doesn't cover |
 
 ## Output format
 

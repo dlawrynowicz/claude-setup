@@ -11,7 +11,7 @@ Review a change - a teammate's PR or our own local diff - against the ticket it 
 ## Inputs
 
 - `$ARGUMENTS` - PR URLs, a ticket key (`ABC-123`), or both, in any order. More than one PR when the change spans repos (backend + frontend).
-- No ticket key: read it from the PR description (SHARED.md "Finding a PR's ticket"). The work folder is named after that key.
+- No ticket key: read it from the PR description (SHARED-review.md "Finding a PR's ticket"). The work folder is named after that key.
 - No PR URL: `gh pr list --search "<ticket>" --state open`, then confirm the PR with the user before going on.
 
 ## Reviewing our own changes
@@ -26,11 +26,11 @@ The reviewer follows the phases below, with these differences:
 - **No stops:** it runs all phases and returns the findings in the Phase 4 format, without writing `review.md`.
 - **No ticket found:** it says so and reviews against the stated intent.
 
-Back in the main session, check each finding against the code (SHARED.md "Review feedback is a claim"), fix what holds when the fix stays inside this change, and tell the user what was found and fixed. Ask first when a fix changes the design or the scope.
+Back in the main session, check each finding against the code (SHARED-review.md "Review feedback is a claim"), fix what holds when the fix stays inside this change, and tell the user what was found and fixed. Ask first when a fix changes the design or the scope.
 
 ## Required preparation
 
-1. Read [`../SHARED.md`](../SHARED.md) - voice, "Review feedback is a claim", code conventions, "Prod data helpers".
+1. Read [`../SHARED.md`](../SHARED.md) - voice, "Prod data helpers", "Finding other repos". Read [`../SHARED-code.md`](../SHARED-code.md) and [`../SHARED-review.md`](../SHARED-review.md) in full.
 2. Read the repo's `CLAUDE.md` - repo map, lint and test commands, local gotchas.
 3. Get the ticket the PR description links: through a Jira MCP when one is connected, else ask the user to paste the description, acceptance criteria and comments. Never review against a guessed ticket.
 
@@ -41,7 +41,7 @@ Back in the main session, check each finding against the code (SHARED.md "Review
 - **Ticket wins.** Where the PR and the ticket disagree, that difference is a finding.
 - **Mark every claim** verified (`path/file.py:L42`, a command's output, or data) or assumed.
 - Work files go in `.planning/reviews/<ticket>/` (gitignored): `notes.md` for working notes, `helpers.py` for prod reads, `review.md` for GitHub.
-- Never switch a branch to read a PR (SHARED.md "Reading a PR without touching the checkout"). A PR in another repo (a frontend, a gateway): find its checkout (SHARED.md "Finding other repos") and read it the same way.
+- Never switch a branch to read a PR (SHARED-review.md "Reading a PR without touching the checkout"). A PR in another repo (a frontend, a gateway): find its checkout (SHARED.md "Finding other repos") and read it the same way.
 
 ## Phase 1 - Understand
 
@@ -82,7 +82,7 @@ Then downstream and across repos:
 ## Phase 3 - Code review
 
 - Correctness first. Then naming, duplication with existing utils, consistency with nearby code, error handling, logging, security.
-- Hold the code to our rules: `SHARED.md` code conventions, plus the repo's `.claude/rules/` and its own clean-code skills when it has them.
+- Hold the code to our rules: `SHARED-code.md`, plus the repo's `.claude/rules/` and its own clean-code skills when it has them.
 - New functions are fully typed where the language allows it, and each function or class has one job. `--no-verify`, `eslint-disable`, `# noqa` or `# type: ignore` without a reason is a finding.
 - Tests: do they cover the change and the Phase 2 edge cases? Assertions missing? An existing test class extended rather than a new one? Hold them to the test rules in the repo's `CLAUDE.md`.
 - **Can each new test fail?** Name the line that would turn it red if we broke it. No such line is a finding: a mock replaces the code under test, the fixture never reaches the changed branch, or the expected value comes from the code itself.
