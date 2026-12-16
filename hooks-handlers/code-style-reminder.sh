@@ -3,9 +3,8 @@
 #
 # Puts the house comment style in front of Claude the first time it writes code in a session.
 #
-# The rules already live in skills/SHARED.md and the per-language clean-code skills, but nothing
-# loads those unless a prompt keyword happens to match a skill trigger. Writing code is not a
-# trigger, so the rules were being missed for whole sessions and only caught later in review.
+# The rules already live in skills/SHARED.md and the per-language clean-code skills, but Claude
+# often writes code without loading them, and the misses are only caught later in review.
 # This fires on the write itself.
 #
 # Claude edits files through Bash as often as through Write/Edit (heredocs, sed -i, small python

@@ -71,7 +71,7 @@ How to write it:
 
 When the rule already existed and was never shown, editing it changes nothing. Fix why it did not arrive:
 
-- **Trigger miss** - the skill exists but nothing invoked it. Add the phrasing to `lib/triggers.sh`.
+- **Trigger miss** - the skill exists but nothing invoked it. Add the user's own phrasing to that skill's `description`, which is what Claude matches on.
 - **Hook miss** - the reminder fires on a tool the model was not using. Check the `matcher` in `hooks/hooks.json` against how edits are actually being made; a handler that matches only `Write|Edit` sees nothing in a session that edits through Bash heredocs.
 - **Timing miss** - the rule is only checked at review time, so it is applied after the code feels finished. Move it to the write itself.
 

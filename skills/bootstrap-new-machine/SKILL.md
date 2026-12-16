@@ -61,23 +61,21 @@ After curate finishes, test that the setup actually works:
 
 2. **Auto-pickup test:** Once restarted, the user types something like *"let's brainstorm a feature"* - `team-setup:brainstorm` should auto-fire. Confirm by looking for the skill in the response.
 
-3. **Catalog tour:** Inside Claude, type `/team-setup:` (with the colon) - the slash menu shows the full skill catalog. Run `team-setup:using-team-setup` to see the live list.
+3. **Catalog tour:** Inside Claude, type `/team-setup:` (with the colon) - the slash menu shows the full skill catalog.
 
 If anything fails, refer the user to README §Troubleshooting for the diagnosis order:
 - Plugin loaded?
-- UserPromptSubmit hook firing?
-- SessionStart priming present?
-- Trigger pattern matches?
+- Does the skill's `description` match what the user typed?
 
 ## Phase 5 - handoff
 
 After verification, summarize:
 - What got installed (which scopes, which files)
 - What's next - daily workflow: `team-setup:doc-feature <name>` to scaffold a feature, then `team-setup:brainstorm` → `team-setup:plan` → `team-setup:execute` for the build cycle
-- Where to tune triggers - `lib/triggers.sh`
+- Where to tune when a skill fires - its `description`
 - Where to override skills - personal `~/.claude/skills/<name>/` takes precedence over plugin
 
-Offer: "Want me to run `team-setup:using-team-setup` now to show you the daily commands?"
+Point them to README "Daily commands" for what to say when.
 
 ## Don't
 
