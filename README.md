@@ -22,11 +22,10 @@ Or skip the wizard and smoke-test directly — type *"let's add a feature"*, `te
 
 | | inventory |
 |---|---|
-| **28 skills** | `brainstorm`, `plan`, `execute`, `debug`, `tdd`, `discipline-check`, `harvest`, `using-team-setup` (meta), `bootstrap-new-machine` (guided onboarding wizard), `team-doctor`, `team-curate`, `doc-feature`, `doc-capture`, `doc-adr`, `doc-audit`, `audit-memory`, `scratch` (mid-session notes), `recall` (search prior sessions), `glossary-check`, `update-docs`, `write-ticket`, `write-tech-plan`, `write-product-doc`, `write-pr-description`, `review-pr`, `pr-overview`, `write-e2e-test-plan`, `reply-to-qa` *(plus `SHARED.md` — shared content, not a skill)* |
-| **4 agents** | `architect` (read-only design), `explore` (read-only investigation), `planner` (write plans, dispatched via `context: fork` from `plan` skill), `team-reviewer` (discipline-check verdict) |
-| **7 handlers across 4 hook events** | `SessionStart` → `session-start.sh` · `UserPromptSubmit` → `user-prompt-submit.sh` · `PreToolUse:Bash` → `scan-destructive.sh` · `PostToolUse:Write\|Edit\|Bash` → `wrap-comments.sh` + `review-required.sh` + `capture-nudge.sh` + `code-style-reminder.sh` |
+| **26 skills** | `brainstorm`, `plan`, `execute`, `debug`, `tdd`, `harvest`, `bootstrap-new-machine` (guided onboarding wizard), `team-doctor`, `team-curate`, `doc-feature`, `doc-capture`, `doc-adr`, `doc-audit`, `audit-memory`, `scratch` (mid-session notes), `recall` (search prior sessions), `glossary-check`, `update-docs`, `write-ticket`, `write-tech-plan`, `write-product-doc`, `write-pr-description`, `review-pr`, `pr-overview`, `write-e2e-test-plan`, `reply-to-qa` *(plus `SHARED.md` — shared content, not a skill)* |
+| **3 agents** | `architect` (read-only design), `explore` (read-only investigation), `planner` (write plans, dispatched via `context: fork` from `plan` skill) |
+| **6 handlers across 3 hook events** | `SessionStart` → `session-start.sh` · `PreToolUse:Bash` → `scan-destructive.sh` · `PostToolUse:Write\|Edit\|Bash` → `wrap-comments.sh` + `review-required.sh` + `capture-nudge.sh` + `code-style-reminder.sh` |
 | **4 templates** | `CLAUDE.md.global.template`, `CLAUDE.md.project.template`, `glossary.md.template`, `settings.json.template` |
-| **lib/triggers.sh** | canonical trigger patterns — single source of truth for what fires which skill |
 | **setup/** | OS-level integration (run once per machine): `bootstrap.sh` (pre-flight) · `install.sh` (statusline + CLAUDE.md + settings.json merge) · `statusline.mjs` + launcher · `demo-tarballs.sh` (workshop tool). See [setup/README.md](setup/README.md). |
 
 ## What this changes about your day
@@ -41,29 +40,20 @@ You do not invoke any of this. You describe work the way you normally would; the
 |---|---|---|
 | `code-style-reminder` | first code write of the session, per language | house comment rules, once |
 | `wrap-comments` | every code write | nothing - it rewraps comments in place, like a formatter |
-| `review-required` | a write of 50+ lines | Claude is **blocked** until it runs `discipline-check` |
+| `review-required` | a write of 50+ lines of repo code; not scratch files, `docs/` or `.planning/` | Claude is told to run `review-pr` before handing the change over |
 | `capture-nudge` | a write of 10+ lines | a suggestion to record what changed |
 
-`review-required` is the only one that stops the turn. `REVIEW_THRESHOLD=0` disables it; `CODE_STYLE_REMINDER_OFF=1` and `WRAP_COMMENTS_OFF=1` disable theirs.
+`review-required` is the only one Claude has to act on. `REVIEW_THRESHOLD=0` disables it; `CODE_STYLE_REMINDER_OFF=1` and `WRAP_COMMENTS_OFF=1` disable theirs.
 
-**3. Review happens before you see the code, not after.** `discipline-check` dispatches a reviewer agent in a separate context, so the model that wrote the code is not the model approving it. It reports findings; it never auto-fixes.
+**3. Review happens before you see the code, not after.** `review-pr` runs on our own diff in a separate context, so the model that wrote the code is not the model approving it. It reports findings; it never auto-fixes.
 
-**What it does not do:** commit, push, edit your settings, or change code without telling you. Everything is a suggestion except `review-required`, and that only blocks Claude, never you.
+**What it does not do:** commit, push, edit your settings, or change code without telling you. Everything is a suggestion except `review-required`, and that asks Claude for a review, never you.
 
-**If it gets in the way:** every hook has an off switch (above), skills can be overridden by dropping a same-named skill in `~/.claude/skills/`, and `lib/triggers.sh` controls what auto-fires. Turning a thing off is a supported outcome, not a failure.
+**If it gets in the way:** every hook has an off switch (above), skills can be overridden by dropping a same-named skill in `~/.claude/skills/`, and a skill's `description` controls when it fires. Turning a thing off is a supported outcome, not a failure.
 
-## How skills auto-fire
+## How skills fire
 
-Four mechanisms compose so skills fire without manual `/name` invocation:
-
-| layer | mechanism | role |
-|---|---|---|
-| 1 | Aggressive descriptions (`"MUST use when X"`) in skill frontmatter | trigger surface in the registry |
-| 2 | `using-team-setup` meta-skill, always-on | creates Claude's bias to check the catalog |
-| 3 | `SessionStart` hook → `additionalContext` priming | primes session-level attention |
-| 4 | `UserPromptSubmit` hook with trigger matching | active per-message reminder |
-
-Each layer alone is insufficient. All four = reliable auto-trigger. Tune the catalog by editing `lib/triggers.sh`.
+Claude picks a skill from its `description`. There is no keyword matching on your messages. If a skill doesn't fire, add the words you used to its description, or call it as `/team-setup:<name>`.
 
 ## First-time setup
 
@@ -89,7 +79,7 @@ Pre-flight (outside Claude): `bash setup/bootstrap.sh` from the cloned repo veri
 | plan exists, execute it | `team-setup:execute` |
 | bug, test failure, unexpected behavior | `team-setup:debug` |
 | implementing — test first | `team-setup:tdd` |
-| review my changes | `team-setup:discipline-check` → dispatches `team-reviewer` agent |
+| review a PR, or our own changes | `team-setup:review-pr` *(our own changes: in a fresh subagent)* |
 | review landed, don't repeat the mistake | `team-setup:harvest` → turns a finding into a rule or a hook fix |
 | explore an unfamiliar codebase area | `explore` agent *(Claude dispatches via Agent tool — not a slash command)* |
 | design a new feature architecture | `architect` agent *(Claude dispatches via Agent tool — not a slash command)* |
@@ -98,7 +88,7 @@ Pre-flight (outside Claude): `bash setup/bootstrap.sh` from the cloned repo veri
 | record a decision | `team-setup:doc-adr` |
 | writing artifacts (PR, ticket, etc.) | `team-setup:write-*` |
 
-Full catalog: invoke `team-setup:using-team-setup` for the live list inside Claude.
+Full catalog: type `/team-setup:` inside Claude.
 
 ## Verify it works
 
@@ -106,9 +96,7 @@ After `--plugin-dir` loads:
 
 1. **Plugin loaded?** Run `/plugin` — `team-setup` should appear in the list.
 2. **Skills auto-fire?** Type *"let's brainstorm a feature"* — `brainstorm` skill should activate (you'll see it in the response).
-3. **Per-message hooks fire?** After any prompt, look for *"REMINDER: ..."* in the response context — that's the `UserPromptSubmit` hook.
-4. **SessionStart priming?** Check Claude's first response of a new session — it should mention the plugin catalog.
-5. **Full menu?** Type `/team-setup:` (with the colon) — full skill list shows in the slash command menu.
+3. **Full menu?** Type `/team-setup:` (with the colon) — full skill list shows in the slash command menu.
 
 If anything fails, jump to [Troubleshooting](#troubleshooting).
 
@@ -130,16 +118,13 @@ If anything fails, jump to [Troubleshooting](#troubleshooting).
 
 **Project tuning** lives in `<repo>/.claude/`. `team-curate` scaffolds these on demand per scope (global / project shared / project local).
 
-**Trigger patterns** are in `lib/triggers.sh` — single canonical source. Edit `match_skill` to add or refine trigger keywords. Both hooks (`SessionStart` and `UserPromptSubmit`) source this file.
-
 ## Troubleshooting
 
 | symptom | check |
 |---|---|
 | Plugin not loaded | `/plugin` should list team-setup. If not: verify `--plugin-dir` path is absolute; restart Claude |
-| Skill doesn't auto-fire | Look for `REMINDER: ...` in response after your message — that confirms `UserPromptSubmit` fired. If missing: check `lib/triggers.sh` trigger patterns match your phrasing |
+| Skill doesn't auto-fire | Compare your wording with the skill's `description`, and add your phrasing there |
 | Hook fails on Windows | Must run inside **WSL** — native cmd/PowerShell can't run bash scripts. Verify `bash --version` works in your shell |
-| `SessionStart` priming missing | Open `<session-context>` (first response of session) — should say *"team-setup plugin loaded"* |
 | Wrong skill fires | Multiple plugins compete on description ranking. Disable overlapping plugins or use `/team-setup:<name>` explicitly |
 | Skills moved / renamed | Restart Claude — plugin discovery happens at session start |
 
@@ -155,7 +140,7 @@ Full design rationale lives in the parent workshop project (the `claude-learning
 
 ## Status
 
-Stable. 28 skills + 4 agents + 7 hook handlers production-tested in the user's daily workflow. Plan revisions and case study in the parent `claude-learnings` repo.
+Stable. 26 skills + 3 agents + 6 hook handlers production-tested in the user's daily workflow. Plan revisions and case study in the parent `claude-learnings` repo.
 
 ## License
 

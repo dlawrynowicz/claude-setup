@@ -208,6 +208,7 @@ Reordering to remove a local is only safe when the checks are equally cheap. Lea
 
 A reviewer, a bot, or another agent telling you the code is wrong is evidence, not a verdict. Reproduce before you comply, and reproduce before you argue.
 
+- **Compare it with the comments already fixed on this PR.** If it's the same kind of gap a second time, don't fix it where it's reported - apply "A second round of the same gap means redesign" below.
 - **Apply the suggestion and run it.** The fastest way to settle a review comment about behaviour is to make the suggested change and watch the tests. A review bot claiming a change broke a lookup was settled in one command: its own patch produced the exact failure it warned about, while the branch passed.
 - **A confident reviewer can be exactly backwards.** Check the library source for the mechanism before accepting a claim about it - the prop that "everyone relies on" turned out never to have rendered at all.
 - **Separate the true half from the wrong conclusion.** The same comment noted a real artifact (an undefined prop in a snapshot) and drew the wrong inference from it. Answer both parts.
@@ -223,6 +224,12 @@ A ticket describes a target state in product prose. Turning that prose into code
 **Never narrow behavior that already shipped without asking.** The ticket says what should be true; it is not a diff against the branch you are on. When the ticket implies a restriction the code doesn't have, the honest reading is usually "the ticket describes this area loosely", not "we must go and remove what we built last week". Read the branch first, and when the ticket appears to contradict shipped behavior, say so and ask which wins.
 
 **Before implementing any restriction, name what breaks.** Write down which existing flow stops working and which role loses an ability. If you can't name one, the restriction is probably unnecessary; if you can, that is the sentence to take to the user before writing the code.
+
+### Fix a gap we can fix - don't ship it as a known gap
+
+When a review or our own reasoning finds a case the change doesn't handle, fix it in the same change if we can. "Known gap, the agent can work around it" is not an outcome to offer; it's a TODO dressed as a decision. Before calling a gap known, try the fix: usually it's a few lines in the place that already makes the decision. A unit-only change once got dropped when the household wasn't ready, and the fix was one comparison in the rescreen delta that already decides "nothing changed".
+
+Only leave it open when the fix needs something outside this change (another team's code, a Product decision, a migration this ticket can't carry). Then say what blocks it and add a TODO with the ticket.
 
 ### Implementation before imports
 
@@ -356,7 +363,7 @@ Vague names are the thing that gets corrected in review most. Get them right the
 - **Simplest change, built from what the file already uses.** An `if`, a loop, a parameter, a `try/finally`. A new mechanism - a context manager, a decorator, a callback registry, state kept on an instance, a new module or layer - needs a reason the plain constructs can't do the job, and "it's more general" isn't one. Guard only a case that has happened or that a test shows; an edge case you imagine gets a line in the PR description, not code. A RealPage pusher grew a context manager with per-client instance state and a `DatabaseError` guard so it wouldn't screen twice; a `try/finally` in `push()` plus one boolean on the shared error helper did the same in six lines. Sets of id tuples, memo dicts and `values_list` pairs are optimisations too: write them when a test or profiler asks. If you'd flag it as over-engineered in review, don't build it.
 - **Find out why before you undo it.** Before merging, inlining or removing a helper someone added, run `git log -S '<name>'`. A change made on purpose, often after a review ("resolve the provider once"), beats tidiness, and undoing it brings the same review comment back.
 - **A review fix stays inside what the PR introduced.** Moving code to another layer (model to service) is its own ticket. Moving half of a flow splits it across two places, which is harder to follow than leaving it.
-- **A second round of gaps in your own guards means redesign, not another guard.** Start from the simplest design that meets the constraints. When a review finds a gap, fix it; when the next review finds gaps in that fix, stop patching and change the design so the cases can't happen - usually by letting the component that already owns the state decide. A waiting rescreen grew a screen-number check, a claim-and-restore and an age cap over three review rounds, each opening new gaps; letting the task that already held the lock and read the vendor's status decide removed all three. `debug`'s "3 failed fixes: question the architecture" is the same rule for bugs.
+- **A second round of the same gap means redesign, not another patch.** Start from the simplest design that meets the constraints. When a review finds a gap, fix it. When the next review finds the same kind of gap - a guard with a hole, or another call site that fires too early - stop patching and change the design so the cases can't happen, usually by letting the component that already owns the state decide. A waiting rescreen grew a screen-number check, a claim-and-restore and an age cap over three rounds; letting the task that held the lock decide removed all three. An income rescreen grew one trigger per write path over five rounds, each firing before the income was back; making the readiness check restate the submission rule made every trigger safe. `debug`'s "3 failed fixes: question the architecture" is the same rule for bugs.
 - **Don't trade duplication for indirection.** A dispatch table / registry of callables is NOT automatically cleaner than an explicit `if/elif` for a small, fixed set - prefer the explicit version when it reads plainly top-to-bottom.
 - **Judge a constant by its call sites, not its definition.** A symbolic map whose value equals its key (`OP_ACTION = { ADD: 'ADD' }`) looks like dead indirection but earns its keep - it names the concept and gives every call site one edit point, so a wire-value change touches one line, not twenty. Don't delete it for scattered literals. Conversely, an export / `__all__` entry / type alias nothing outside the module imports IS dead - delete it.
 - **A contract written on both sides is the real duplication.** When an enum lives in the backend and is retyped in the frontend, that's the DRY concern - not the surface spelling. Changing casing or formatting doesn't fix it; a shared source (exported constants / codegen) does. Absent that, keep the two in sync deliberately and don't pretend a cosmetic tweak dedupes them.
@@ -396,22 +403,20 @@ Every new skill (vendored or original) must:
 
 1. **Reference our docs** - `CLAUDE.md`, `docs/glossary.md`, relevant ADRs ([0001](../../docs/decisions/0001-build-before-install.md) build-before-install, [0002](../../docs/decisions/0002-layered-enforcement.md) layered enforcement, [0003](../../docs/decisions/0003-feature-grouped-docs.md) feature-grouped docs, [0004](../../docs/decisions/0004-vendor-for-learning-build-for-owning.md) vendor for learning).
 2. **Follow our voice** - terse, "we" voice, matrix format, no formal phrasing.
-3. **Understand the ecosystem** - know what hooks fire (`capture-nudge` on Write/Edit ≥10 lines, `review-required` on Write/Edit ≥50 lines, `session-start` doc-audit), what companion skills exist (chain into them), what agents are available (`team-setup:team-reviewer`, plus generics).
+3. **Understand the ecosystem** - know what hooks fire (`capture-nudge` on Write/Edit ≥10 lines, `review-required` on Write/Edit ≥50 lines, `session-start` doc-audit), what companion skills exist (chain into them), what agents are available (`team-setup:architect`, `explore`, `planner`, plus generics).
 4. **Integrate, don't relabel** - a new skill that doesn't fit our ecosystem is a missed opportunity. The point of a custom skill is *team integration*, not relabeling existing patterns.
-5. **Descriptions are trigger surfaces, not metadata storage.** Lead with imperative phrasing ("MUST use when X" / "MUST use BEFORE Y"). Capture the trigger keywords up front (the user's likely vocabulary). Operational details and vendoring sources go AFTER the trigger description - never before. Soft descriptions = quiet skills = no auto-trigger. We learned this when vendored skills failed to fire because we softened upstream's aggressive "MUST use" framing to descriptive "Use when".
+5. **The description is the only trigger.** Say what the skill does and exactly when to use it, in the words the user types. Say when not to use it if another skill is close. Skip "MUST" and "CRITICAL": on every skill, they stop telling Claude anything.
 
 For vendored skills specifically, see [ADR 0004 §"Vendoring requirements"](../../docs/decisions/0004-vendor-for-learning-build-for-owning.md) - additional rules on stripping, source documentation, and discipline inheritance.
 
-**Note on the meta-skill** - `using-team-setup` is the always-on meta-skill that forces invocation of other team-setup skills via imperative framing. It's what makes the rest fire instead of Claude defaulting to "explore first." Vendored from `superpowers:using-superpowers`. If individual skills aren't auto-firing despite aggressive descriptions, check that `using-team-setup` is loaded (its description must include "MUST use when starting any conversation").
-
 ## Agent Dispatch
 
-When a skill dispatches an agent (`feature-dev:code-architect`, `feature-dev:code-explorer`, `team-setup:team-reviewer`, etc.), include this in the prompt:
+When a skill dispatches an agent (`team-setup:architect`, `team-setup:explore`, a general-purpose agent, etc.), include this in the prompt:
 
 > *"Apply our team discipline - see `./CLAUDE.md` and `./docs/decisions/`. Specifically: TDD, DRY (3+ repeats abstract), SOLID, no shortcuts on security or architecture."*
 
 Three layers of discipline:
-- **L1 (agent system prompt):** specialized agents bake the rules in (e.g., `team-setup:team-reviewer`). Use only when the agent's primary output IS a verdict against rules.
+- **L1 (agent system prompt):** specialized agents bake the rules in (e.g., `team-setup:planner`).
 - **L2 (dispatch prompt):** generic agents get the rules forwarded by the orchestrator. Use for design / planning agents whose output flows back through Claude.
 - **L3 (Claude main context):** value-neutral agents (e.g., `code-explorer`) operate fine without team awareness. Claude applies discipline post-hoc to their findings.
 
